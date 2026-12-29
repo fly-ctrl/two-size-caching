@@ -1,0 +1,55 @@
+\section{Membership without an input promise}\label{check}
+\begin{lemma}\label{members}
+Each target belongs to $\LPred$ with three reads.
+\end{lemma}
+\begin{proof}
+Parse unary fields by counting preceding delimiters and zeros.
+Read the first three entries, take the indicated prefix of sizes and
+retain the remaining list. Define a default for every missing entry.
+Check exact re-encoding and all validity conditions. A path checks
+the endpoint ranges, distinctness and strict order for each job.
+For a cache check the size table, range of requests and that each
+identity occurs twice. All these checks are uniform by bounded sums.
+A trailing run of zeros without delimiter cannot pass re-encoding.
+The list of decoded sizes in the actual implementation determines the
+count on re-encoding, so an oversized declared count also fails.
+
+For a valid instance use one selection bit $p_i$ per identity.
+The first row tests total selected profit against a lower bound,
+$Z$ for flow and $(2\sum_i c(d_i))\clip Z$ for a cache.
+All other rows test loads against the common $C$.
+For flow the contribution of job $i$ at $t$ is $d_i$ if selected
+and active, zero otherwise. For a cache let $H(t,i)$ mean that
+there is an occurrence at or before $t$ and one strictly later.
+The contribution is $d_i$ if
+\[
+   (p_i=1\ \text{and}\ H(t,i))
+       \quad\text{or}\quad
+   (\text{forced and }i=i_t),
+\]
+and zero otherwise. The disjunction charges the current object
+only once. For an accepting history take the second hits, which must
+stay over the whole intervening range. Conversely use precisely the
+selected objects satisfying $H(t,i)$ after $t$. They can grow only
+by the requested identity. The resulting bill is the all-miss bill
+less the selected profit. \code{Mirror.iff} proves this for actual
+lists by recovering the ordered pair of visits of every identity.
+
+Write $a_{ti}(p_i)$ for a row contribution, including the profit
+row, and $S$ for the number of rows. The certificate function gives
+the $J$ choices first, interpreting exactly the value one as selected.
+In its next $S(J+1)$ entries, store prefixes $s_{ti}$ of row $t$.
+At $(t,i)$, $0\le i\le J$, read positions
+\[
+     i,\quad J+t(J+1)+i,\quad J+t(J+1)+i+1.
+\]
+Require validity, $s_{t0}=0$ at $i=0$,
+$s_{t,i+1}=s_{ti}+a_{ti}(p_i)$ at $i<J$, and the appropriate final
+comparison with $s_{tJ}$ at $i=J$. The first and third reads at the
+last position are ignored. These tests force the true prefixes by
+induction. Conversely the actual prefixes fit the bound one plus the
+sum of both possible contributions over all rows and jobs.
+There is always at least one test, so invalid inputs fail.
+See \code{Grid.exact\_check}, \code{flow\_member} and
+\code{cache\_member}.
+\end{proof}

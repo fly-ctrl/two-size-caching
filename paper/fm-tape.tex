@@ -1,0 +1,188 @@
+\section{Compiling to a finite table}\label{compiler}
+The last part of the proof removes two conveniences of the term
+calculus. Arbitrary address reads must be implemented by head motion
+and an existentially quantified function must be replaced by finite
+nondeterminism. The construction also puts output onto the original
+track in the specified alphabet.
+
+\subsection{Guessing a certificate}
+For a local checker on $x$, let $D=D(x)$. Given a function
+$\omega:\N\to\{0,1\}$, define
+\begin{equation}\label{guess}
+              w(i)=\sum_{j<D}\omega(iD+j).
+\end{equation}
+This represents all bounded witnesses by filling the first $w(i)$
+positions of each block with ones. The case $D=0$ represents exactly
+the zero function. Combine the input and guesses in a temporary
+read environment. Address zero gives $n$, address $2i+1$ gives input
+bit $i$, and address $2i+2$ gives $\omega(i)$. Old read address
+$z$ translates to $2z\clip 1$, including zero. By \code{Counter.Model.eval}
+we can substitute into the terms for checker rows, values, addresses
+and predicates, including nested summations. Sum failed tests over
+all rows, using \eqref{guess} for each answer. The result is zero
+exactly on a successful guess.
+
+There is a fixed polynomial $p$ such that replacing $\omega$ by
+the function equal to it up to position $p(n)-1$ and zero elsewhere
+leaves this test unchanged. Indeed every indexed read evaluates an
+address term covered by \Lem{polycost}, using $n+1$ as the original
+bound. Structural induction comparing the two evaluations keeps the
+same loop limits and arguments. This is the content of the clipping
+argument in \code{PolyCClip.lean}. In particular a positive instance
+always has a sufficiently short guess. Every finite guess, however
+long, is a witness candidate for the same checker.
+
+\subsection{A finite counter program}
+Use finitely many nonnegative registers and an initially blank output
+track. Atomic actions are skip, unit increment, saturated decrement,
+and writing a bit at the position specified by a register. There are
+sequencing, branching and loops with a Boolean continuation condition.
+Tests read positivity, strict register order, a blank or one on the
+input track, or a one on the guess track at a register address.
+The judgment \code{Exec} records initial and final stores and a step
+bound. Each action, sequence expansion, branch test and loop test costs
+one. Bounds can be increased.
+
+\begin{lemma}\label{cmd}
+A fixed term, with either input environment, has a counter program
+computing its value in an initially clean destination register and
+preserving all other registers and the output. Arguments are supplied
+below the destination, and the higher workspace starts at zero.
+Execution has a polynomial bound in input length and argument values,
+uniformly over all guesses.
+\end{lemma}
+\begin{proof}
+The construction uses the following operations. Copy to a zero
+register by incrementing while strictly smaller than the source.
+Clear by decrementing until zero. Measure input length by incrementing
+until a blank. Transfer a value while reducing the source to zero,
+incrementing or decrementing the destination, for addition or
+truncated subtraction. A read uses tests at the computed index.
+For a sum, with destination $k$, first compute the limit in $k+1$.
+While it is positive decrement it and compute the body into $k+2$,
+using $k+1$ as the extra argument. Transfer the result into $k$,
+adding to the accumulated total. This implements the sum in decreasing
+order and restores the higher workspace.
+A branch evaluates its condition and clears the corresponding temporary
+register. For multiplication use a repeated sum. For division use
+\[
+     u\div v=\sum_{j<u}\ind\{v>0\ \text{and}\ (j+1)v\le u\}.
+\]
+Then $u\bmod v=u\clip v(u\div v)$. These definitions include zero
+divisors. The arithmetic routines are bounded by polynomials in their
+operands. For a loop the limit is polynomial, the argument at every
+iteration is bounded by that limit, and the subprogram's polynomial
+time bound applies with this enlarged parameter. Induction gives the
+claim (\code{Counter.interpret}). A fixed syntax tree uses only
+finitely many registers.
+\end{proof}
+
+For the checker compute the failed-test expression in register zero.
+For a printer compute its length in register zero. While positive,
+decrement it, compute the zero-test term for that index in register one,
+write the corresponding bit and clear register one. This writes each
+position once, from right to left. Even for an empty output, the final
+store has all registers zero with exactly the declared output on its
+output track. See \code{Counter.witness} and \code{Counter.writeRun}.
+
+\subsection{Control, letters and real steps}
+A control position is a queue of pending commands. Expand a sequence
+to its two components or a branch to its chosen successor. A continuing
+loop expands to its body with the loop still waiting. This gives finite
+control without storing an unbounded stack. For a command $c$ and
+a fixed suffix $l$, include $c::l$ and recurse on the subcommands
+with their appropriate suffixes. For a loop recurse on its \emph{body}
+with suffix $c::l$. For a sequence $a$ then $b$ use suffixes $b::l$
+and $l$ respectively. Add the empty queue to stop. This finite set
+is closed under both outcomes at every reachable position.
+Induction on \code{Exec} gives the corresponding control steps.
+
+With $K$ registers, one tape letter contains an input symbol, output
+symbol, origin bit, guess bit and $K$ marker bits. Each symbol permits
+blank and the two bit values. All tracks are on the same head.
+For each $j<K$ mark exactly the position equal to the value of register
+$j$. Put all initial markers and the origin bit at position zero.
+Encode a bare letter by its original code $0,1,2$. Use disjoint
+finite codes for the others. Together with the finite control and
+finitely many movement phases, this defines a finite set of ordinary
+table tuples. The encoding lemma \code{Counter.Device.real\_iff}
+identifies table transitions in encoded configurations with the
+specified symbolic transitions.
+
+\begin{lemma}\label{actual}
+An execution from zero with step bound $p$ can be simulated between
+command entry and stop at the origin in at most $p(2p+4)$ actual
+table steps. All accepting configurations reachable from entry remain
+reachable from this stop configuration.
+\end{lemma}
+\begin{proof}
+A register is always at most $p$, since it rises by at most one per
+step. To execute a control step, scan to the first relevant marker.
+For a strict comparison the first of the two markers, testing also
+whether they coincide, suffices. For an indexed read or write act at
+the marker. To increment or decrement erase the marker and set it at
+the neighboring cell, adjusting for zero. Return to the origin by its
+bit. With maximum register $m$ this takes at most $2m+4$ transitions,
+including a possible one-cell extension. The other markers stay fixed.
+In particular no cleanup of arbitrary scratch space beyond the occupied
+tracks is implicit here.
+
+A simulation relation \code{Counter.Force} combines bounded reachability
+with the second assertion of the lemma. An obligatory step from a
+nonfinal state satisfies both because any walk to a final state must
+take that step. The relation composes by adding bounds and composing
+the implications for accepting walks. Prove it first for the scans,
+then for each control step and induct on the number of steps.
+This gives \code{Counter.verified}.
+\end{proof}
+
+\subsection{Two ways to finish}
+In checker mode the initialization may keep guessing bits while moving
+right and then turn back, leaving the remaining guess track zero.
+A prefix of length $k$ takes at most $2k+3$ steps to install including
+entry. After execution a final test of register zero goes to an
+accepting or rejecting halt. A good input therefore has an accepting
+path within
+\[
+          2k+3+p(2p+4)+1
+\]
+for polynomial $k,p$. In the other direction take any finite accepting
+walk. Induction on its length through the guessing phase yields a
+finite prefix and a run from the corresponding entry. There are no
+final states during guessing. By \Lem{actual} acceptance remains
+possible after the prescribed computation. A nonzero register zero
+would instead force a rejecting halt, so the guess passes. This
+argument is needed because the machine can guess a longer prefix
+than the one used for the upper bound. See \code{Counter.sound} and
+\code{Counter.local\_to\_tm}. With \Lem{tab} we get
+\[
+          \NPm=\LPred\qquad\text{(\code{Counter.canonical}).}
+\]
+
+In printer mode bypass guessing. The resulting table is deterministic
+for every source state and read symbol. At the end all register markers
+are at the origin. Write $y$ for the output. A sweep to the first cell
+where both input and output are blank replaces each visited cell with
+its bare output, preserving just the origin tag for the return.
+The sweep turns at $\max(n,|y|)$, since neither word contains a blank.
+On returning home erase the tag and halt in a final state. The total
+bound is
+\[
+       1+p(2p+4)+1+2\max(n,|y|)+2 .
+\]
+This also covers a shorter output than input, a longer one, and two
+empty words. \code{Counter.clean} and \code{Counter.printer\_time}
+give the exact final tape and head assertions. \code{Counter.unique\_end}
+proves uniqueness of a halting result and its unpadded length.
+All fixed polynomials used as clocks are bounded by $(n+2)^d$ for
+some $d$, proved by induction over polynomial bounds.
+
+\begin{proof}[Proof of \Thm{full}]
+Apply \Lem{members} and $\LPred\subseteq\NPm$ for membership.
+For hardness take an arbitrary language as in \eqref{defnp}.
+The tableau, conflict graph and printable reduction give a single
+printer correct on every input. Its compilation just proved is the
+required deterministic transducer. This proves the two conjuncts of
+\code{Counter.np\_complete} for any output choice. All numbers in
+the target are unary.
+\end{proof}

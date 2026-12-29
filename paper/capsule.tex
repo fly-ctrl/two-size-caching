@@ -1,0 +1,159 @@
+\def\metatitle{Two Sizes Suffice for Hard Offline Caching}
+\def\metasubject{Strong NP-completeness of two-visit caching and unsplittable flow on a path}
+\def\seriesname{Research preprint}
+\def\shortname{Two sizes suffice}
+\input{preamble}
+\begin{document}
+\thispagestyle{opening}
+\pdfbookmark[0]{Two Sizes Suffice for Hard Offline Caching}{title}
+\noindent\textcolor{sea}{\small\bfseries RESEARCH PREPRINT\enspace / \enspace v1.0.0\enspace / \enspace AI DISCLOSURE IN \S10}
+\hfill{\small 29 December 2026}\par
+\vspace{9pt}
+{\raggedright\color{navy}\LARGE\bfseries Two Sizes Suffice for Hard Offline Caching\par}
+\vspace{5pt}
+\noindent{\color{sea}\rule{\textwidth}{1.05pt}}\par
+\vspace{3pt}
+{\small
+\noindent\textbf{Abstract.}
+Fix two distinct positive integer sizes and a positive rational fee for
+each. The budget decision for offline caching is strongly NP-complete
+under optional and forced loading, even when each object is requested
+exactly twice. The same endpoints give strong NP-completeness for
+unsplittable flow on a path with uniform capacity and two fixed
+demand--profit pairs. This answers exact complexity questions of
+Bonsma, Schulz and Wiese and of Folwarczn\'y and Sgall.
+A clause uses three successive tests. Even if the selected position
+changes between tests, a false clause cannot pass all three.
+The reduction uses at most quadratically many objects in the number of
+source literals. At fixed fees both policies use the same word,
+capacity and budget. A satisfiable formula yields aligned permanent
+addresses even for transient services. An unsatisfiable one fails
+even under aggregate capacity. We supply a common optimal vertex of
+the two aggregate LPs and a whole solution within one small-object fee.
+Separate refinements give a sharp loss relative to a whole LP optimum,
+classify the complexity of counting distinct amounts and describe
+the trade-off between volume and one hit count across price regions.
+For fixed capacity, forced loading with permanent addresses can remain
+NP-complete while the other five problems are polynomial.
+For integer fees, a Lean~4 proof of the main construction starts from
+single-tape machines. It covers unary and binary instance files
+and both certificates.\par}
+
+\section{Two questions on exact optimization}
+
+Bonsma, Schulz and Wiese (BSW) proved strong NP-hardness for
+unsplittable flow on a path (UFP) with uniform capacity and demands
+$1,2,3$. They asked whether demands $1,2$ suffice for hardness
+\cite[Theorem~6.10 and Section~7, p.~34 of v2]{BSW}.
+Folwarczn\'y and Sgall (FS) proved strong NP-hardness for
+caching with page sizes $1,2,3$ and asked the two-size question
+for equal fees and for fees proportional to size
+\cite[Theorem~1.1 and Question~1.2, p.~3 of the author manuscript]{FS}.
+We obtain an affirmative hardness answer even after fixing both fees.
+
+\begin{theorem}\label{main}
+Fix positive integers $a<b$ and positive rationals $A,B$.
+Use both sizes and let the capacity $C\ge b$ be part of the input.
+Each of the following decision problems is strongly NP-complete.
+\begin{enumerate}
+\item On a path with uniform capacity $C$ and distinct endpoints,
+can one select whole intervals of total profit at least $Z$, with
+demand--profit pairs $(a,A),(b,B)$?
+\item On a word with each object occurring exactly twice, can an
+initially empty cache of capacity $C$ pay at most a specified budget
+with these size--fee pairs? Consider optional and forced loading separately.
+\end{enumerate}
+All three problems remain strongly NP-complete with a permanent
+aligned address per identity. The six decisions can use the same
+endpoints, capacity and savings threshold.
+\end{theorem}
+
+Taking $a=1,b=2$ gives both $(A,B)=(1,1)$ and $(1,2)$. A polynomial
+algorithm for even one of the four resulting cache problems would imply
+$\mathrm P=\mathrm{NP}$. The one-size aggregate case has an integral interval
+formulation in job units after rounding capacity down
+\cite{AS,CHT}. For forced loading subtract the current size on a
+service row and include only intervals strictly crossing that row.
+This observation does not include permanent addresses for skipped
+objects. For example, on $ABCABC$ with two unit slots, forced
+loading can save $A,C$ but their slots differ, leaving no single
+slot usable for both visits to $B$.
+
+\clearpage
+\begin{theorem}\label{close}
+For integer fees, the reduction can include one common optimal LP
+vertex of value $Z$ and a feasible whole solution of value $Z-A$.
+A modified construction replaces $A$ by the least possible positive
+loss $\sigma$ of a whole solution relative to a whole optimum of the
+corresponding aggregate LP, over instances with the fixed pairs. In this refinement
+the whole optimum is exactly $Z$ or $Z-\sigma$, for every variant.
+Under ETH neither construction admits a $2^{o(\sqrt J)}$-time
+decision algorithm up to polynomial factors, where $J$ counts objects
+or tasks.
+\end{theorem}
+
+For rational fees take common integral units, rounding a required
+profit up and a permitted bill down in those units. The first version of
+\Thm{close} is especially short. The refinement and the formula for
+$\sigma$ are in \Sec{loss}. The LP on an individual input need not
+admit any whole optimum. \Sec{all} determines every lower
+amount and explains how a single bit of the count can encode
+a computation with logarithmically many adaptive NP queries.
+\Sec{rays} gives a construction whose word depends only on
+which size earns more per unit, including a separate case for ties.
+
+\subsection{Why fixing the fees matters}
+For the literal UFP question with variable profits there is a direct
+argument from perfect three-dimensional matching \cite{Karp}.
+Place a source, the first set of $q$ elements, one vertex per triple,
+the other two sets of $q$ elements, and a sink, in this order. Put
+demand two from the source to each first element and from there to
+each incident triple. Put unit demand from each triple to each of its
+two remaining elements and from each such element to the sink.
+Price by demand times span. Attaining the full area at capacity $2q$
+forces conservation at every internal vertex. At a triple either all
+three jobs are selected or none are. This gives precisely a perfect
+matching. Coincident endpoints can be split with ends first, keeping
+the original prices. The all-or-nothing flow literature also studies
+this type of conservation constraint \cite{BodSz}.
+
+Fixed fees preclude arbitrary span prices. Dividing a long interval into
+several short ones introduces new independent decisions. We impose
+the area bound on a different clock that gives every interval of one
+size the same duration. A single small interval then compares two
+columns. The proof of soundness uses the residue of a discrepancy
+even when the intervening columns change.
+
+\paragraph{Comparison with earlier results.}
+The two-visit correspondence is already in Chrobak, Woeginger,
+Makino and Xu \cite[p.~785]{CWMX}, with variable sizes in their hardness
+construction. FS use repeated scans of a graph, three sizes and
+an additional service page construction for forced loading
+\cite[Sections~3 and~5]{FS}. Their Appendix~A uses two prices
+with three sizes. Our base reduction reads each homogeneous clause
+once. It adds no service identities to change the policy.
+Darmann, Pferschy and Schauer \cite{DPS} give hardness with
+uniform profits for general demands. Dynamic storage allocation
+is hard at sizes 1 and 2 when \emph{all} jobs need contiguous space
+\cite[SR2]{GJ}. See also \cite[p.~503]{CHT} and, for selection,
+\cite{BBR}. Here a negative instance fails by aggregate capacity
+alone, even with freedom to choose the jobs.
+
+The maximum capacity is already a source of parameterized hardness
+for general UFP \cite[Theorem~2 in the full version]{GRU}.
+The PTAS of Grandoni, M\"omke and Wiese \cite{GMW} resolves the
+approximation question in BSW. Exact equality with a fractional
+bound asks for greater precision. Fractional retention itself has
+a substantial history, including flow formulations \cite{FOO}.
+We use the word ``answers'' in the sense of proving the requested
+statements. We do not claim priority for these answers.
+
+\input{cp-body}
+\input{cp-value}
+\input{cp-loss}
+\input{cp-all}
+\input{cp-rays}
+\input{cp-param}
+\input{cp-close}
+\input{cp-refs}
+\end{document}

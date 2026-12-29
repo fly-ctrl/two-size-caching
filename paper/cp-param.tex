@@ -1,0 +1,141 @@
+\section{Which problems stay hard at fixed capacity?}\label{fixed}
+
+Keep the two pairs fixed. The three aggregate models, the aligned
+path and the aligned optional cache take $J^{O(C/a)}$ time up to
+polynomial factors. At a gap store the at most $\floor{C/a}$ open
+intervals chosen for a hit and, where required, their addresses.
+At an opening try rejection and every feasible acceptance. At a
+closing remove the corresponding interval if present. For a forced
+aggregate event also test the service row of \Sec{body}. Record
+the maximum saving per state. These are all the possibilities
+because identities occur only twice and an unselected identity
+has no later address obligation in these five models. One can
+assume $C<JL$ for this bound. At larger capacity all identities
+fit simultaneously at multiples of $L$.
+
+The remaining case concerns placement. An identity missed on both
+visits can still impose a constraint across the whole intervening
+word. For unit objects this is the direct-mapped placement
+problem \cite{PR,ADGP}. The hardness arguments there allow arbitrarily
+many visits. The next result uses two per object.
+
+\begin{theorem}\label{capacity}
+Fix $C\ge b$. With forced loading and a permanent aligned address,
+the problem is polynomial for $C<2a$ and strongly NP-complete
+for $C\ge 2a$. The hardness holds even for the following words.
+There are $M$ identities of each size. First request each large
+identity once. Then request the small identities twice each, in
+some order. Finish by repeating the initial list in the same order.
+No two adjacent requests have the same identity. Under ETH these
+instances have no $2^{o(J)}J^{O(1)}$ algorithm.
+\end{theorem}
+
+\begin{proof}
+If $C<2a$, a hit can only follow a request to the same identity.
+Keeping the last request at address zero attains every such hit.
+This works for any number of visits.
+
+Suppose $r=\floor{C/a}\ge2$. Use integral fee units. Start with
+a simple graph $G$ on $n$ vertices and $m'$ edges and ask for
+an independent set of size at least $t$. Add $CB+1$ isolated
+vertices and increase $t$ by the same amount, writing $G,n,t$
+for the adjusted data. Thus $At>CB$. Use
+\[
+     M=rn+2m',\qquad Z=A((r-1)n+t).
+\]
+Use the first and last lists specified in the theorem. For the
+middle word a small identity occupies one of $r$ aligned slots.
+Write one block per vertex in index order. Each has $r$ private
+identities $P,G_1,\ldots,G_{r-2},Q$, distinct across blocks.
+The brackets below stand for two lists of additional visits.
+\[
+ P\ G_1\cdots G_{r-2}\ [\mathrm{left}]\ Q\
+ P\ [\mathrm{right}]\ G_1\cdots G_{r-2}\ Q .
+\]
+For each edge $i<j$ introduce two connections. Both start at
+the left of $i$. One ends at the left of $j$ and one at the
+right of $j$. Order each list by connection number. The private
+intervals cross pairwise and every connection spans the central
+$QP$ of its source block. Thus no identity repeats immediately.
+
+Call a block full when all its private objects hit. In such a
+block the left list must use the slot of $Q$ and the right list
+that of $P$. These slots are distinct. Hence adjacent vertices
+cannot both be full, since their connections would have to agree
+at one end and differ at the other.
+
+Charge each small hit to the block of its first visit. All hits
+charged to a block coexist between the central $Q$ and $P$ and
+therefore have distinct slots. A nonfull block has a missed private
+identity. It has a visit strictly inside each private hit interval,
+and its second visit is inside every charged connection hit.
+Its permanent slot differs from all the charged slots. Thus each
+block contributes at most $r-1$ hits plus one if full.
+
+Any large hit would span the entire middle and rule out every
+full block, since $ra+b>C$. The total saving from large hits is
+at most $CB$, since they all coexist. Consequently reaching $Z$
+requires at least $t$ full blocks. They form the desired independent
+set.
+
+\pagebreak[3]
+Conversely, retain no large object and serve all of them at
+address zero. For vertices of an independent set use slots
+$0,r-1$ for $P,Q$ and take all private hits. At other vertices
+swap these two slots and decline the hit on $P$. Use slots
+$1,\ldots,r-2$ in order for the remaining private objects.
+For an edge ending outside the set, both connections can use
+$r-1$ on both visits. For an edge ending in the set, use $r-1$
+for the connection ending on the left and $0$ for the other one.
+Both slots are free at the source's left list. These visits
+require no retention. This realizes the required saving.
+
+The size is linear in $n+m'$ for fixed parameters. Under ETH
+use sparsification \cite{IPZ} and make one adjacent pair per
+variable and one triangle per clause. Join each literal occurrence
+to the variable choice falsifying it. Selecting one vertex from
+each pair and triangle is equivalent to satisfiability. Both the
+graph and the word have linear size. Membership follows from
+the address and hit certificate.
+\end{proof}
+
+\begin{example}[One edge, two slots]
+Take $a=1$, $b=C=2$ and a single edge. There is no need to
+pad here. Keeping even a single large object would leave no
+space for a small request. The first and last lists consist of
+the same six large identities in order. The middle word is
+\[
+  P\quad x\quad y\quad Q\quad P\quad Q
+  \qquad R\quad x\quad S\quad R\quad y\quad S .
+\]
+Keeping $P,Q,R,S$ would force $x,y$ into one common slot in
+the first block but opposite slots in the second. The following
+placement instead loses the hit on $R$. A long bar covers the
+two services of a retained identity. A dot marks a service with
+no retention.
+\begin{center}
+\vectordrawing{\begin{picture}(424,93)
+\multiput(65,77)(30,0){12}{\color{light}\linethickness{.7pt}\put(0,-71){\line(0,1){61}}}
+\ctr{65}{79}{$P$}\ctr{95}{79}{$x$}\ctr{125}{79}{$y$}
+\ctr{155}{79}{$Q$}\ctr{185}{79}{$P$}\ctr{215}{79}{$Q$}
+\ctr{245}{79}{$R$}\ctr{275}{79}{$x$}\ctr{305}{79}{$S$}
+\ctr{335}{79}{$R$}\ctr{365}{79}{$y$}\ctr{395}{79}{$S$}
+\righttxt{49}{49}{slot 0}\righttxt{49}{17}{slot 1}
+\slab{61}{41}{128}{16}{pale}{sea}{$P$}
+\slab{151}{9}{68}{16}{pale}{sea}{$Q$}
+\slab{301}{41}{98}{16}{pale}{sea}{$S$}
+\ctr{95}{17}{\color{rust}\Large$\bullet$}\ctr{125}{17}{\color{rust}\Large$\bullet$}
+\ctr{245}{17}{\color{rust}\Large$\bullet$}\ctr{275}{17}{\color{rust}\Large$\bullet$}
+\ctr{335}{17}{\color{rust}\Large$\bullet$}\ctr{365}{17}{\color{rust}\Large$\bullet$}
+\end{picture}}
+\end{center}
+The drawing gives three hits. The charging bound also limits
+the number to $(2-1)2+1=3$, even if a connection scores.
+With unit fees this is a bill of 21 on 24 requests.
+\end{example}
+
+In particular, the sixth problem is already hard at $C=2$ for
+sizes $1,2$.
+This lower bound uses the same address on both transient visits
+of a missed identity. For aggregate capacity the dynamic program above
+already applies at every fixed $C$.

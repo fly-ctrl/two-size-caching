@@ -1,0 +1,261 @@
+\section{The sharp loss for a fixed pair of fees}\label{loss}
+
+This section is optional for the original hardness questions.
+Suppose, for example, that the sizes are $2,3$ and the fees are $4,5$.
+Coprime fees suggest a loss of one. That loss is impossible for a
+whole solution compared with a whole LP optimum. We show how to
+reach the actual minimum of two in this example and the analogous
+minimum for every alphabet, without relaxing the address requirement.
+
+Write $\mset{x,y}=\{ix+jy:i,j\in\N\}$ with $0\in\N$. Put
+\begin{equation}\label{semis}
+ D=\gcd(mA,hB),\qquad
+ \calS=\{\delta\in\N:h\delta\in\mset{A,D},\
+                       m\delta\in\mset{B,D}\},\qquad
+ \sigma=\min(\calS\setminus\{0\}).
+\end{equation}
+In the example $D=2$ and the second condition excludes $1$.
+Dividing sizes and capacities by $g$ in the LP gives heights $h,m$.
+Address constructions in these units will be scaled back by $g$.
+Write $H=hm=L/g$ for the length of a normalized band.
+
+\begin{lemma}\label{necessary}
+In either LP of \Sec{lp}, if a whole solution attains the optimum,
+the loss to any other whole feasible solution lies in $\calS$.
+\end{lemma}
+\begin{proof}
+In normalized units the per-unit rates are $A/h$ and $B/m$.
+Take optimal nonnegative LP prices on rows and upper boxes,
+which exist by finite linear programming duality. Compare the
+whole optimum with the competitor, canceling common jobs.
+Expand each row into a consecutive segment whose length is its price.
+Delete zero-price rows. Each surviving job is still an interval,
+possibly empty. On positive-price rows the optimum filled the
+capacity by complementary slackness. Thus the signed load, optimum
+minus competitor, is nonnegative. A job used only in the optimum
+has length at most its rate. A job used only in the competitor
+has length at least its rate. These follow respectively from
+tightness of its dual constraint and zero price on its upper box.
+Extend the positive intervals and shorten the negative ones at
+their right ends to the corresponding rates. The signed load
+$S(t)$ remains nonnegative.
+
+Let $u,v'$ be the signed numbers of small and large jobs.
+The loss is $\delta=Au+Bv'=\int S(t)\,dt$. For any $t$ the
+sum of $S(t+kA/h)$ over $k\in\Z$ is finite, nonnegative and
+congruent to $hu$ modulo $m$. Each small interval is counted
+exactly once, with sign. Integrate over a period. Using least
+nonnegative residues, and repeating for the other size, gives
+\begin{equation}\label{residues}
+ h\delta\ge A[hu]_m,\qquad m\delta\ge B[mv']_h .
+\end{equation}
+Each difference is divisible by $D$. For instance, the first is
+$mA\floor{hu/m}+hBv'$. This proves \eqref{semis}.
+\end{proof}
+
+\subsection{Two lists of whole jobs}
+We give the reverse arithmetic construction explicitly, including
+a strictly positive final slack. Set $p=mA/D$, $q=hB/D$.
+These lengths, in ticks, give rates $p,q$ in money units $D/H$.
+An interval of height $h$ and length $p$ is therefore worth $A$,
+and one of height $m$ and length $q$ is worth $B$.
+
+\begin{lemma}\label{lists}
+For every positive $\delta\in\calS$ there are two lists $R,F$ of
+jobs of these lengths on $pq$ ticks, such that $R$ has at least
+the load of $F$ on every tick and strictly more on the last tick.
+The fee of $R$ exceeds that of $F$ by $\delta$.
+\end{lemma}
+\begin{proof}
+Write $h\delta=Ar+Dc$, $m\delta=Bt+De$ with nonnegative
+integer terms. Choose integers $\alpha h+\beta m=1$ and
+$\gamma mA+\eta hB=D$. With $z=\alpha c+\beta e$ let
+\[
+ u=\alpha r+m\gamma z,\qquad v'=\beta t+h\eta z .
+\]
+Then $Au+Bv'=\delta$, $[hu]_m=[r]_m\le r$ and
+$[mv']_h=[t]_h\le t$. In particular \eqref{residues} holds.
+
+Set $P=\delta H/D=phu+qmv'$. Build a nonnegative integer
+$p$-by-$q$ table with total $P$. Each row sum must be congruent
+to $hu$ modulo $m$, each column sum to $mv'$ modulo $h$.
+For rows start with $[hu]_m$ in each margin and put all excess in
+the last margin. This is possible since $P\ge p[hu]_m$ and the
+excess is divisible by $m$. Do likewise for columns.
+Both last margins are positive. Put a unit in the bottom right,
+then fill the residual margins greedily by matching remaining row
+and column units.
+
+Write each entry as $h x_{ij}+m y_{ij}$ in signed integers.
+We want row sums of $x$ equal to $u$ and column sums of $y$
+equal to $v'$. Add $m z_{ij}$ to $x_{ij}$ and subtract $h z_{ij}$
+from $y_{ij}$. Required row sums of $z$ are
+$(u-\sum_j x_{ij})/m$ and column sums are
+$(\sum_i y_{ij}-v')/h$. They are integral by the congruences,
+and have equal total by the formula for $P$. A signed table with
+these margins exists by using the last column and last row only.
+
+Read the corrected entries at $(k\bmod p,k\bmod q)$, for
+$0\le k<pq$. Coprimality visits each cell once and finishes in
+the bottom right. The successive $x$ entries form a signed
+sequence whose sums on the $p$ residue classes are equal.
+It is a signed sum of length-$p$ interval indicators. Indeed,
+eliminate the first nonzero entry by subtracting that multiple
+of the interval starting there. Once fewer than $p$ positions
+remain, equality of the residue sums forces them all to be zero.
+The sum of the coefficients is $u$. Use length $q$ for $y$.
+Put positive copies in $R$ and absolute negative copies in $F$.
+Their load difference is precisely the nonnegative table in the
+specified order, with positive final entry.
+\end{proof}
+
+A single job of either size satisfies \eqref{residues}, so
+$\sigma\le\min(A,B)$. For fixed pairs the entire construction for
+$\delta=\sigma$ has constant size, which can depend on the fees.
+
+\subsection{Turning one unit of final slack into a choice}
+Use the switch construction from \Sec{write} but omit the clause
+forcing $z$ false. Make the positive name of $z$ the first variable
+in the homogeneous formula. Add a constant number of unused variables
+if necessary to provide the bands described below. We call the
+resulting formula construction the body. Use ticks of $gD$ days,
+so $X$ and $Y$ are $p$ and $q$ ticks.
+
+\paragraph{A different initial anchor.}
+Offer two bands of large jobs in \emph{each} column of the first
+variable's initial pair. This adds exactly $h$ jobs. Make its
+all-negative name clause the first clause. Leave everything else
+in the body unchanged, including all durations.
+
+\paragraph{Prefix and junction.}
+Prepend both lists of \Lem{lists} with $\delta=\sigma$. At
+each tick offer additional whole jobs spanning just that tick to
+fill the capacity left by $R$. Such fillers have nonnegative box
+prices by $p,q\ge1$. Among them maintain a dedicated band of large
+fillers throughout, with new identities each tick. Among the
+last tick's other fillers mark an early group of volume
+\[
+                         E=2H-1 .
+\]
+We detail the allocations below. Inside the prefix, at each boundary
+close the dedicated band first and reopen it last, ending all
+old jobs before new ones. At the terminal junction use the order
+\begin{center}
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+Step & Events\\
+\midrule
+1 & Close the early fillers.\\
+2 & Open the initial anchor's first column.\\
+3 & Close the dedicated band, then all remaining prefix jobs.\\
+4 & Open the rest of the initial anchor in order.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Denote the sum of the two area bounds, including the extra
+upper-box contributions, by $Z'$. The prefix alone attains its
+bound with $R$ and all fillers. The body alone attains its bound
+by setting $z$ and the auxiliary variables $t$ true and assigning
+opposite values within each pair of names.
+
+Any joint solution of value $Z'$ has a full last prefix tick.
+Step 1 releases at most $E$, so the first column cannot take
+two bands in Step 2. Its amount never increases across checkpoints.
+In the
+initial anchor, the first pair now has strictly less than $4H$.
+The supply in each later pair is still $3H$. Hence the prefix
+through the first $i\ge1$ pairs is strictly below $(3i+1)H$.
+By \Lem{filter}, the very first filter brings this down to at
+most $3iH$, the value required at the final anchor. All pair
+boundaries are consequently fixed from then on. Read the assignment
+at the sign boundary as in \Sec{read}. The variable $z$ is false.
+This already satisfies the first negative clause, and the usual
+proof applies to all remaining clauses. Thus the original formula
+is satisfiable. Conversely,
+if it is satisfiable, use $R$, all fillers and the satisfying
+assignment with $z$ false. Start the first variable at $(1,2)$
+in bands and the others at $(2,1)$. Only one band is needed in
+Step 2. For a solution independent of satisfiability take $F$
+instead. At least one unit is already free immediately before
+Step 1. Start every variable at $(2,1)$ and use the assignment
+with $z$ true. The resulting loss is exactly $\sigma$.
+
+For the lower bound on any positive loss, restrict a whole solution
+to each part separately and ignore the junction. Both parts have
+whole LP optima on their own. By \Lem{necessary}, any strict loss in
+either costs at least $\sigma$. Hence the only possible optimum
+values are $Z'$ and $Z'-\sigma$. This reasoning uses the gap LP
+upper bound even for the more restrictive policies.
+
+\paragraph{Addresses for both prefix choices.}
+Work again in normalized units. Let $r_h,r_m$ count pure
+bands needed for all jobs in $R$ of the respective sizes,
+even if none can share a slot. Use ceilings. Define $f_h,f_m$
+similarly and put $d_i=\max(r_i,f_i)$. Take
+\[
+                  K\ge (r_h+3)+(r_m+2)+d_h+d_m+1 .
+\]
+Use the last band as the dedicated band. Just below it reserve
+$d_h$ small bands and $d_m$ large bands. In each plan assign the
+chosen long jobs independent aligned slots of the right sizes in
+these reserves. In the $R$ plan the remaining region consists
+of $r_h+3$ small bands on the left and large bands on the right.
+At each tick, every unused slot of either size specifies one
+common filler.
+
+Write $H-1=ih+jm$ with $0\le i<m$, $0\le j<h$. Take
+$ih\equiv-1\bmod m$ in the given range, so $ih\le H-1$
+and the remaining multiple of $m$ is less than $H$.
+Make the first small band early, plus $i$ more small
+and $j$ large fillers in the remaining region.
+Thus the $R$ plan releases its first band in Step 1.
+All other bands are clear before Step 4.
+
+In the $F$ plan fill the unused slots in the reserves first.
+For either size, this needs at most as many extra fillers as
+there are jobs of that size in $R$, leaving at least three bands'
+worth of small and two bands' worth of large fillers outside
+the reserves and the dedicated band. On the final tick set aside
+the required early identities for the first two bands, packing
+small jobs from the left and large ones from the right. This
+leaves one unit unused. The remaining empty bands at each tick
+form one interval with both endpoints multiples of $H$. Pack
+all remaining small fillers from the left and large ones from
+the right. Their total fits since the load of $F$ is at most
+that of $R$, with at least one unit to spare on the last tick.
+The first two bands are now clear in Step 2. Both
+arrangements allow the anchor and the body to proceed exactly
+as in \Sec{write}. During each service of a skipped long job use
+the first slot of the dedicated band. Its address is aligned for
+both sizes and it is free at both visits, including late closings
+in Step 3. Each filler is taken. No identity needs to change its
+address.
+
+\paragraph{A common LP vertex and the sharpness statement.}
+Use the $R$ plan on the prefix and the fractional point of
+\Sec{lp} on the body. In the first variable's initial pair now
+use $H+h,2H-h$. Fill copies in order. All other initial columns
+are integral as prescribed. The first opening requires at most
+$E$ since $H\ge 2h$. Its first copy is full and can cover the
+compulsory services during the opening. All other junction
+services are feasible by the dedicated band or the group rule.
+The new fractional anchor coordinates are pinned by the transition
+to the first pure small layer, where that pair has identical
+volume profile. Prefix coordinates and all other anchor jobs are
+at box bounds. The proof of \Lem{vertex} applies to the rest.
+The dual transfer in \Sec{lp} still works, using the dedicated
+band at internal prefix boundaries and an early filler at the
+junction.
+
+This gives the simultaneous upper and lower witnesses claimed in
+\Thm{close}. In particular a satisfiable input realizes $\sigma$
+as the loss from a whole LP optimum in every model. Together
+with \Lem{necessary} this proves its minimality. The qualification
+about a whole LP optimum matters. With sizes $1,2$, fees $3,2$
+and one job of each size using the same gap of capacity two, the
+gap LP has value four and the whole optimum is three, while
+\eqref{semis} gives $\sigma=2$. For fixed pairs the prefix length
+is constant, its filler count is linear in capacity, and the
+new anchor only changes a linear number of jobs. The quadratic
+bound and ETH consequence are preserved.

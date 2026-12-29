@@ -1,0 +1,135 @@
+\clearpage
+\section{Verification and scope}
+
+\paragraph{The direct reduction.}
+The accompanying Lean~4 library \cite{Lean,Mathlib} uses a Boolean
+selection per individual job. In namespace \code{Twin.Capsule},
+\code{Mix.conflict} proves the residue argument, \code{filter\_drop}
+proves filtering, and \code{select} and \code{sound} decode the
+formula. The converse \code{create} accounts for every missed
+clause. The address proof checks disjoint blocks at service,
+including compulsory transients, before deducing aggregate capacity.
+\code{shape} and \code{area} give the exact counts and objective.
+\code{CNF.promise} starts from signed triples and concludes
+equivalence for the aggregate path and both cache policies,
+including caches with permanent addresses. It also gives a common
+whole solution of value $Z-A$ even on a negative instance.
+For the aligned path see \code{Twin.Pledge.rooms\_iff}.
+\code{Twin.Mist.proved} includes the shared optimal vertex
+of \Sec{lp}, evaluated by \code{Twin.Mist.amounts} in occupied
+units. The special case \code{Twin.Mist.unit12} gives equal
+unit fees at sizes one and two.
+
+The executable instance code has been compared with an independent
+Python constructor on 121 words, including the LP coordinates of 139,343 jobs.
+A separate verifier checks the address in each physical service
+and checks LP feasibility, duality and vertex rank with integers.
+For one variable with both the positive and negative repeated
+clause, independent refutations in clausal form use the optional
+word and gap prices alone. Allowing two returns per comparison yields false
+positives on these tests. Omitting the selector reset can also
+reject a satisfiable instance. These finite tests complement the
+universal proofs.
+
+\paragraph{Refinements.}
+For \Sec{loss}, \code{Twin.Gap} proves the arithmetic criterion
+and constructs the lists. Theorems \code{Twin.Seam.Kit.full}
+and \code{Twin.Seam.sharp} include the modified word, vertex,
+sharp alternative and quadratic bound. The daily version splits
+a filler tick into single days, closes early fillers before
+the dedicated band, and uses a fixed extra supply of dummy
+variables. The compact implementation can use fewer bands.
+
+In \Sec{all}, \code{Twin.Amount.verified} gives all profits
+and all bills, the two LPs and the parity test for one formula.
+The proof uses an existential fixed finite table of allowed
+losses through $AB$.
+A separate check compares 735 arithmetic cases to coin tables
+and replays both pieces of 11 daily constructions with 102,587
+jobs.
+
+For \Thm{logarithmic}, \code{Twin.Tally.census} and
+\code{Twin.Tally.fixed} start with lists of signed formulas
+of equal shape. They prove the combined word, exact set,
+count, recovery and fixed bit. \code{Twin.Tally.correct}
+links these to executable arithmetic, checked on 960 examples.
+The statements use unscaled fees with lattice step $w$ and
+$AB$ padding blocks. The complexity-class upper bound and
+translation of oracle computations to lists are paper arguments.
+
+For \Sec{rays}, \code{Twin.Rays.confirmed} gives the result for
+coprime sizes, positive integer fees and signed triples.
+\code{Axis.Alike.word} identifies actual endpoint ranks in a
+region. \code{Axis.repriced} transports the bound, attainability
+and LP vertex. \code{Border.all} and \code{Border.minimal} give
+the attainable simultaneous thresholds and minimal shortfalls.
+The proof uses an auxiliary integer fee to separate the two
+deficits, with a bound on the smaller term that rules out carries.
+Normalization and rational rescaling are on paper.
+For 18 instances we independently reconstructed the endpoint
+ranks and compared all 413,576 visits and 206,788 LP coordinates.
+An independent sweep found all minimal shortfalls on 28 small
+homogeneous examples and six words from signed triples.
+
+\paragraph{Bit languages and polynomial time.}
+For the first construction, \code{Twin.Pledge.all\_six} proves
+NP-completeness of six unary languages. It starts with an arbitrary
+nondeterministic single-tape computation of polynomially bounded
+acceptance time. A table of locally consistent answers gives signed
+triples. Fixed terms evaluate the actual sizes, endpoint ranks,
+requests, thresholds and certificate entries. The development compiles
+them to deterministic single-tape transducers with polynomial
+time bounds. \code{Twin.Pledge.four} supplies four outputs, the path
+file, the cache file, the fractional vertex and the whole selection
+with addresses. The latter uses one integer per identity, twice
+its address plus the selection bit. Each membership proof checks
+syntax even off the image of the reduction. The accompanying note
+\emph{From a Single Tape to Two-Size Caching in Lean} details the
+machine definitions and their relation to usual conventions.
+We compared all four outputs on ten inputs, two as literal bit
+strings (19,551,846 bits in total), the others as field lists.
+The permanent-address checker was also tested against 8,186
+proposed certificates. These comparisons use the executable
+serializers and verifier. They do not instantiate the
+machine compiler.
+Theorem~7.1 of the supplement and \code{Twin.Binary.unary\_binary}
+give the same six results and four outputs for binary numeral fields.
+The proof handles arbitrary input lengths, including overflow and
+invalid formats. In the binary version the serializers send minimal
+widths, and the parser also accepts high zero padding.
+In a separate comparison all 40 binary files for the ten inputs
+agreed bit for bit (3,634,052 bits). The binary parser and bounded
+conversion were checked on 3,255 further strings.
+The running times of the refinements in Sections~6--8 and all
+ETH consequences are paper arguments.
+
+\paragraph{Fixed capacity.}
+For the placement problem in \Thm{capacity}, \code{Twin.Collar.graph}
+proves the reduction from independent sets using the stronger
+padding condition $t>CB$. \code{Collar.Print.uniform} accounts
+for every field including the chronology of the connections.
+\code{Collar.boundary} proves both sides of the classification
+for unary and binary inputs, with and without the additional
+restrictions. The polynomial side emits a single Boolean.
+We checked all output fields and bits for 34 graphs and the
+low-capacity cost on 300 words with arbitrary multiplicities.
+The time bounds in the first paragraph of \Sec{fixed} are on paper.
+
+\paragraph{Limitations.}
+The address assignment may depend on the chosen solution. The
+fractions describe aggregate LPs. The clock proving their upper
+bound does not prescribe identical geometric lengths after
+the endpoint split. The constants in the sharp-loss reduction
+can be large as functions of the two fees. Finally, the
+square-root exponent in the object count in \Thm{close} comes
+from the size of the construction. For the aggregate problems,
+can one prove a linear exponent in the number of objects or give
+a subexponential algorithm?
+
+\paragraph{AI contribution and scope of review.}
+OpenAI Codex autonomously conducted the literature search and mathematical
+research, designed the reductions, developed the proofs, wrote the Lean
+formalization and software, ran the experiments and wrote and reviewed
+this paper. The human organizer, \href{https://github.com/fly-ctrl/two-size-caching/blob/v1.0.0/DISCLOSURE.md}{fly-ctrl},
+set the scope, selected the materials and approved publication.
+No independent human proof check or peer review is claimed.

@@ -1,0 +1,138 @@
+\def\metatitle{From a Single Tape to Two-Size Caching in Lean}
+\def\metasubject{A machine-level proof of strong NP-completeness for six problems with unary and binary fields}
+\def\seriesname{Technical supplement}
+\def\shortname{From a single tape to caching}
+\input{preamble}
+\newcommand{\D}{\{0,1\}^*}
+\newcommand{\LPred}{\mathsf{Local}}
+\newcommand{\NPm}{\mathsf{NP}_1}
+\newcommand{\clip}{\mathbin{\dot-}}
+\begin{document}
+\thispagestyle{opening}
+\pdfbookmark[0]{From a Single Tape to Two-Size Caching in Lean}{title}
+\noindent\textcolor{sea}{\small\bfseries TECHNICAL SUPPLEMENT\enspace / \enspace v1.0.0\enspace / \enspace AI DISCLOSURE IN \S8}
+\hfill{\small 29 December 2026}\par
+\vspace{7pt}
+{\raggedright\color{navy}\LARGE\bfseries
+From a Single Tape to Two-Size Caching in Lean\par}
+\vspace{7pt}
+\noindent{\color{sea}\rule{\textwidth}{1.05pt}}\par
+\vspace{2pt}
+
+{\small
+\noindent\textbf{Abstract.}
+The usual proof of strong NP-hardness can leave the hardness of a
+source problem and the complexity of a reduction outside a proof
+assistant. We explain a Lean~4 proof that includes both for offline
+caching and unsplittable flow on a path. It starts with finite tables
+of nondeterministic single-tape machines and ends with total predicates
+on strings with unary or binary fields. For every two distinct positive integer sizes and
+positive integer fees we derive NP-completeness for paths and for
+two-visit caching with either loading policy, with and without
+fixed aligned addresses. The proof constructs
+deterministic transducers, verifies their time bounds and proves
+membership in the same machine model. A local verification language
+serves two purposes. It yields a printable graph of consistent
+answers, and it checks the aggregate problems with three witness reads per
+row. A second reduction prints matched path and cache files, an optimal
+fractional vertex and a near-optimal whole solution with addresses.
+This supplement to \emph{Two Sizes Suffice for Hard Offline Caching}
+describes the statements, proof strategy and trust boundary.
+\par}
+
+\section{Statements and conventions}
+For fixed integers $0<a<b$, $A,B>0$ let a size $d\in\{a,b\}$ carry
+fee $c(d)$, where $c(a)=A$ and $c(b)=B$. Equal and size-proportional
+fees are special cases. The nominal choice of unit is immaterial.
+Until \Sec{binary}, numeral fields use $e(j)=0^j1$ with $j\in\N$.
+One language is used for each problem and fixed choice of constants.
+
+\paragraph{Three languages.}
+Read $C,Z,J$, then sizes $d_0,\ldots,d_{J-1}$, then $2J$ fields.
+Require $C\ge b$ and require the set of sizes used to be exactly
+$\{a,b\}$. Reject any encoding error, including surplus bits. We
+use $[J]=\{0,\ldots,J-1\}$ and number positions from zero.
+
+\begin{itemize}
+\item For \emph{flow} the final fields give $J$ left endpoints followed
+by $J$ right endpoints. Together they must permute $[2J]$, with
+$\ell_i<r_i$ for each $i$. Accept if some subset of jobs has profit
+at least $Z$, using profit $c(d_i)$ per selected job. It consumes
+$d_i$ on each edge $t$ with $\ell_i\le t<r_i$. Total load on any
+edge must be at most $C$.
+\item For \emph{cache} the final fields are requests $i_t\in[J]$,
+each identity occurring exactly twice. Accept if an inventory
+sequence serves them for at most $Z$. Initially $P_0=\varnothing$ and
+$P_{t+1}\subseteq P_t\cup\{i_t\}$. Charge $c(d_{i_t})$ if $i_t\notin P_t$.
+In the optional language the total size of $P_{t+1}$ must be
+at most $C$. In the forced language use $P_{t+1}\cup\{i_t\}$.
+One can evict before loading the current object, and evict it immediately
+after service.
+\end{itemize}
+For example, the fields $(2,5,2,1,2,0,1,0,1)$ with $A=1,B=2$
+give a positive optional and a negative forced instance. In optional mode
+one can save the second fee of object 1. In forced mode either hit would
+require three units at an intervening service. The all-miss bill is six.
+
+\paragraph{Machines.}
+A configuration is $(q,h,z)$ with state and head position in $\N$
+and tape $z:\N\to\N$. A finite table contains tuples
+$(q,z(h),q',w,d)$ for the next state, symbol to write at $h$ and
+direction. Values $0,1,2$ of $d$ mean stay, left and right, with
+$d>2$ also moving right. A left move at zero stays there. The
+machine starts in its designated state with head zero and input
+bits coded by $1,2$ followed by blanks coded by zero.
+The final states form a finite set. Only a fixed finite subset of
+labels can arise from the initial tape and table. Acceptance means
+reaching a final state, even if more transitions are available.
+
+A language $H\subseteq\D$ belongs to $\NPm$ if some such machine
+and $d\in\N$ satisfy, for every $x$ of length $n$,
+\begin{equation}\label{defnp}
+ x\in H\quad\Longleftrightarrow\quad\text{some accepting path uses
+ at most } (n+2)^d \text{ table steps}.
+\end{equation}
+The expression on the right is a bounded reachability condition.
+It permits other paths, even unbounded ones. Equivalently we can
+require an exact horizon $T=(n+2)^d$ after adding idle steps.
+Insert these after acceptance, or delete them from a padded run.
+The Lean theorem \code{Counter.strict} proves the equivalence.
+
+A function $f:\D\to\D$ is computed in polynomial time if a
+deterministic table halts in a final state within such a bound on
+every input. Halting means that no rule is applicable. At termination
+the head must be at zero and the entire tape must equal the initial
+tape of $f(x)$. A reduction of $H$ to $K$ uses such a function with
+$x\in H\Leftrightarrow f(x)\in K$ for every $x$. A language is
+complete if it belongs to $\NPm$ and every language in $\NPm$
+reduces to it.
+
+\begin{theorem}\label{full}
+For every fixed specification above, all three languages are complete.
+This holds in particular when $a=1$ and $b=2$.
+\end{theorem}
+
+In the code all names in the remainder of the note are relative to
+\code{Twin.Poly} unless indicated. The declaration
+\code{Counter.full} in \code{PolyCTimeClass.lean} is
+\begin{quote}\small\ttfamily
+theorem full (s : Spec) :\\
+\hspace*{1em}NPComplete (flow s) $\land$ NPComplete (caching s false) $\land$\\
+\hspace*{1em}NPComplete (caching s true)
+\end{quote}
+Here \code{Spec} carries the integers and inequalities.
+\code{Counter.one\_two} specializes it. The conclusion uses
+\code{TM.NP} and \code{Counter.Karp} on lists of Booleans.
+The path and cache predicates in \code{PolyFile.lean} have no
+promise parameter and require no graph, auxiliary labels or hints.
+Section~\ref{six} strengthens this result using a direct formula
+construction and three additional languages.
+
+\input{fm-local}
+\input{fm-graph}
+\input{fm-check}
+\input{fm-tape}
+\input{fm-direct}
+\input{fm-binary}
+\input{fm-close}
+\end{document}

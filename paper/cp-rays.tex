@@ -1,0 +1,332 @@
+\section{One word for every price on a side}\label{rays}
+
+The construction for the minimum loss in \Sec{loss} uses both
+fees. There is also a way to keep just three words per formula for
+\emph{all} positive rational fees. It gives a different conclusion
+about the two objectives separately. For this section normalize
+sizes to $h<m$, capacity to $C=KH$ and band length to $H=hm$,
+as in \Sec{loss}. Write $p=A/h$ and $q=B/m$.
+
+\begin{theorem}\label{cells}
+Each of $p>q$, $p<q$ and $p=q$ admits a reduction from 3-SAT
+with at most quadratically many jobs. It gives a word, a capacity,
+integers $(U,V)$ and a common
+optimal LP vertex independent of the fees within that region.
+For every such price, put $Z=AU+BV$. In all six problems of
+\Thm{main} the whole optimum is $Z$ on satisfiable inputs and
+$Z-\Delta$ on unsatisfiable inputs, where
+\[
+ \Delta=\begin{cases}
+ \min\{A,B,|mA-hB|\}&p\ne q,\\
+ A&p=q.
+ \end{cases}
+\]
+On either open side let $r$ denote the size with the higher rate.
+The two separate upper bounds
+\[
+ T_*=hU+mV \quad\text{on total size saved},\qquad
+ J_*=\begin{cases}U&r=h,\\ V&r=m\end{cases}
+ \quad\text{on the number saved of size }r
+\]
+are always attained individually, with supplied whole witnesses.
+Measure a whole solution by its two shortfalls $(e,k)$ from these
+bounds. A satisfiable input has minimum $(0,0)$. On an unsatisfiable
+input the complete list of coordinatewise minimal pairs is
+\[
+\begin{array}{c@{\qquad}l}
+ \toprule
+ p>q &(m,0),\ (h,1),\ (0,m),\
+       \text{and if }m<2h,\ (m-h,m-1)\\
+ p<q &(h,0),\ (0,h)\\
+ \bottomrule
+\end{array}
+\]
+One can print witnesses for every listed pair without deciding
+the formula.
+\end{theorem}
+
+The objectives concern total saved size and the count of one type.
+In particular, even given a primary solution and a matching LP
+bound on size savings, attaining the given secondary bound among
+primary optima is strongly NP-complete in either direction. On this
+family maximizing small hits at fixed top volume is equivalent to
+minimizing large hits and conversely. All upper bounds can be
+certified by the rows below. The size and ETH implications of
+\Sec{write} apply.
+
+\subsection{The front layer and the objectives}
+
+Use the two-name body with the modified first pair from \Sec{loss}.
+Specifically, use the common $z$ and fresh $t$'s of \Sec{write},
+omitting the clause that forces $z$ false. Put the positive name
+$z$ first and write $\bar z$ for the other name, a separate variable.
+The first negative clause uses $(z,\bar z,\bar z)$. Prepend an
+extra positive clause $(z,z,\bar z)$ to the positive clauses.
+Keep the original positive clause $(z,\bar z,\bar z)$ too.
+Make $h$ consecutive copies of each homogeneous clause. No unused
+variable is necessary. We have at least two names and $K\ge10$.
+The assignment with $z$ and all $t$'s true extends any choice
+of the original variables. An assignment with $z$ false exists
+exactly for a satisfiable source.
+
+Replace the entire prefix of \Sec{loss} by a single layer of
+volume $C$, two bands small and the rest large, with a dedicated
+large band last. Open the small, ordinary large and dedicated jobs
+in that order. As there, take $H-1=ih+jm$ with $0\le i<m$,
+$0\le j<h$. Close $m+i$ small and $j$ ordinary large jobs early,
+releasing $2H-1$, then open the first anchor column, close the
+dedicated band and all other prefix jobs, and open the remaining
+anchor columns. Within each size close the initial segment early
+in opening order. After the dedicated band close the late ordinary
+jobs in reverse opening order. The body uses the previous tie rule.
+
+With $n$ comparisons in the body, take
+\begin{align*}
+ U&=2m+\big(1+n(h+1)\big)Km,\\
+ V&=(K-2)h+\big(2+n(h+2)\big)Kh .
+\end{align*}
+The prefix contributes the first term of each count. A pure layer
+contributes a capacity of its own size. A comparison contributes
+one capacity of each size in the target. To see why, use the
+capacity checks at the start and just after the later change,
+in each case after all events on that day. These count every
+comparison job exactly once, including the return. With two
+distinct change days add the check just after the earlier change.
+It counts exactly the jobs of the higher rate. Call these three
+checks first, last and middle, respectively. The maximum total
+size and the maximum size of the higher-rate type thus have the
+stated upper bounds. On the front layer use all boxes for the
+second bound restricted to the appropriate type. If the change days
+coincide we only need the total. In either case the objective follows
+by pricing all volume at $\min(p,q)$ and the higher-rate volume
+at an additional $|p-q|$.
+
+All these bounds apply to fractional occupied units as well.
+Take the full front layer and the common vertex from the end of
+\Sec{loss} on the body. The same proof applies, since the only
+front coordinates are tight upper boxes and $H+h\le2H-1$.
+This gives value $Z$. Inside the body only the comparison change
+days can exchange order as prices vary. All ties, including ends
+and starts at shared boundaries, are resolved independently of
+the fees. In particular the word and the LP coordinates stay fixed
+throughout each region.
+
+\subsection{Four ways to free space}
+
+In the full prefix put the small jobs first and the large jobs
+after them, contiguously. The first band becomes free early.
+For a satisfiable source start the first pair at $(1,2)$ in bands,
+use the assignment with $z$ false, and follow \Sec{write}.
+This gives $(U,V)$.
+
+\paragraph{Remove one object of either size.}
+Omit one ordinary late prefix job of the desired size. Both
+choices exist. In $[0,2H)$ pack the early small jobs from the left
+and the early large jobs from the right. One unit is unused.
+Keep the last band dedicated. Pack all remaining selected ordinary
+jobs between these regions from the left for small and the right
+for large. Their total fits since the omission saves at least one
+unit. All start addresses are aligned. The omitted job can use
+the dedicated band's first address at both of its visits.
+Start the first pair at $(2,1)$ and use the assignment with $z$
+true. This gives $(U-1,V)$ or $(U,V-1)$, also when $p=q$.
+
+\paragraph{Transfer a band.}
+For $p\ne q$ retain the full prefix and use the $z$-true assignment
+except that $z$ itself starts false, at $(1,2)$. Its other name
+$\bar z$ is false throughout. In a single comparison change to
+$(2,1)$, using the old layout through all first groups and the
+new layout for all second groups. Always choose a satisfied
+position in a clause, with the following specific choices.
+
+For $p>q$ use position one of the first negative clause and
+make the change in its first test. Position one is true at entry.
+The second variable column, initially occupying $[H,3H)$,
+switches first, giving up $[H,2H)$. The first column receives
+this band at the later switch. The return uses the usual slot
+in the first selector. Later copies can use $\bar z$.
+
+For $p<q$ wait until the first positive clause and choose
+position two. Before this clause every negative clause on the
+two names of $z$ can use $\bar z$. In the first test of the
+positive clause it is the second variable column that is marked.
+It loses a band at the earlier change. The return in its small
+slot ends before this change of ownership. At the later change
+the first column acquires the band. Position two then sees $z$
+true. All remaining positions and clauses use the usual rule.
+
+In either transfer the only deficit in the checks is one band
+in the middle of this comparison. The band is unoccupied between
+the changes, so the construction uses actual jobs with fixed
+addresses. The change to the target counts is $(-m,h)$ for
+$p>q$ and $(m,-h)$ for $p<q$, giving $(0,m)$ and $(0,h)$,
+respectively.
+
+\paragraph{Use a short slot instead.}
+For $p>q$ make the same change at the first negative clause but
+choose position two, testing $\bar z$ there. In the first test
+both marked columns now need only one band at entry. Fill both
+completely with small jobs. In the first group of the second
+variable column take only $2h-1$ large jobs, placed consecutively
+in $[H+m,3H)$. The return uses $[H,H+h)$. It ends before the
+first column takes the band. The new second column occupies
+$[2H,3H)$ only after the old large group has closed. The omitted
+large job uses the first selected copy's address as in \Sec{write}.
+Compared with the preceding transfer the selection gains one
+small and loses one large job. This gives $(e,k)=(m-h,m-1)$.
+
+\begin{figure}[ht]
+\centering
+\vectordrawing{\begin{picture}(436,130)
+ \lefttxt{1}{116}{\textbf{A. First test, fourth solution}}
+ \axisbar{73}{96}{202}{mute}
+ \multiput(73,93)(65,0){4}{\color{mute}\line(0,1){6}}
+ \ctr{73}{105}{$0$}\ctr{138}{105}{$H$}\ctr{203}{105}{$2H$}\ctr{268}{105}{$3H$}
+ \righttxt{64}{80}{first}
+ \righttxt{64}{53}{middle}
+ \righttxt{64}{26}{last}
+ \slab{73}{70}{64}{19}{pale}{sea}{5 small}
+ \slab{139}{70}{12}{19}{warm}{rust}{$R$}
+ \slab{160}{70}{108}{19}{light}{navy}{5 large}
+ \slab{73}{43}{64}{19}{pale}{sea}{5 small}
+ \slab{139}{43}{12}{19}{warm}{rust}{$R$}
+ \slab{204}{43}{64}{19}{pale}{sea}{5 small}
+ \slab{73}{16}{129}{19}{light}{navy}{6 large}
+ \slab{204}{16}{64}{19}{pale}{sea}{5 small}
+ \lefttxt{283}{116}{\textbf{B. Minimal shortfalls}}
+ \axisbar{307}{19}{116}{mute}
+ \axistick{307}{19}{88}{mute}
+ \ctr{299}{104}{$k$}\ctr{429}{19}{$e$}
+ {\color{sea}\qbezier(307,99)(337,67)(367,35)
+  \qbezier(367,35)(387,27)(407,19)}
+ \put(307,99){\color{navy}\circle*{4}}
+ \put(347,83){\color{rust}\circle*{5}}
+ \put(367,35){\color{navy}\circle*{4}}
+ \put(407,19){\color{navy}\circle*{4}}
+ \lefttxt{313}{99}{$(0,5)$}
+ \lefttxt{354}{83}{\color{rust}$(2,4)$}
+ \lefttxt{374}{40}{$(3,1)$}
+ \ctr{407}{8}{$(5,0)$}
+\end{picture}}
+\caption{Sizes $3,5$ with $p>q$. Left, the two columns of the first
+variable, showing the return $R$ and the slot of length five.
+Right, the fourth choice is undominated on a negative input
+yet cannot minimize any positive weighted sum.}
+\label{fourth}
+\end{figure}
+
+
+\subsection{Rounding prefixes in the presence of slack}
+
+It remains to exclude better pairs, even for aggregate capacity.
+On an open side the shortfall $e$ sums the missing prefix size,
+all pure-layer deficits and the first and last deficits of every
+comparison. The shortfall $rk$ sums the missing high-rate prefix
+size, pure deficits of that type and the middle deficits. Write
+$f,\ell,M$ for the first, last and middle deficits in one comparison.
+At equality of rates use only $e$ and put $M=0$.
+
+\begin{lemma}\label{nearcell}
+Each of the following conditions forces a satisfying assignment.
+\[
+\begin{array}{c|ccc}
+ &p>q&p<q&p=q\\
+ \hline
+ \text{condition} & e<h,\ k\le m-2 & e<h,\ k<h & e<h
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+The prefix is fully selected, so the first variable starts with
+strictly less than $2H$ in its first column. Every pure layer
+is full, since its deficit is a multiple of its size. For distinct
+rates the higher-rate size $r$ divides $M$, while the other size
+divides $f+\ell-M$ by cancellation of the jobs seen in the middle.
+Consequently $f+\ell=0$ forces $M=0$, since $M<H$.
+At most $h-1$ comparisons have any deficit. Each run of $h$
+copies contains a whole clause copy with no deficit in any test.
+
+Here is the crucial estimate for an arbitrary comparison, even
+one with a deficit. For any working prefix let $S_0,U_0$ be the
+volumes at the surrounding checkpoints. We claim that for
+every integer $i\ge0$,
+\[
+                  S_0\le iH \quad\Longrightarrow\quad U_0<(i+1)H .
+\]
+Let $\alpha,\beta$ be the volumes in the marked and unmarked
+first groups in this prefix, and $\gamma,\eta$ those in the
+corresponding second groups. Put $W=\alpha+\eta$, a multiple
+of $h$. The starting and ending days give
+$\alpha+\beta\le S_0$ and $U_0\le\gamma+\eta+\ell$.
+In a change of unmarked columns $\eta$ is at most $\beta$ plus
+the previous deficit. In a change of marked columns $\gamma$
+is at most $\alpha$ plus the previous deficit and at most one
+return of size $h$ added to this allowance. Both inequalities
+hold by applying capacity just after the given prefix on the
+respective day. Thus
+\[
+\begin{array}{ccl}
+ p>q & W\le S_0+f, & U_0\le W+M+h+\ell,\\
+ p<q & W\le S_0+M, & U_0\le W+h+f+\ell .
+\end{array}
+\]
+In the first case $f<h$ gives $W\le iH$, while $M\le H-2h$.
+In the second $M\le H-m$ and $m>h$ give
+$W\le(i+1)H-2h$. These prove the claim. If the changes coincide,
+the single prefix comparison gives $U_0\le S_0+h+f+\ell$,
+also sufficient since $H\ge2h$.
+
+Observe the variable prefixes at the initial anchor and just
+after the checkpoint following each comparison. Their floors
+in bands never increase. Indeed, each filter brings a prefix
+strictly below $(i+1)H$ down to at most $iH$ by \Lem{filter},
+and we have just bounded the following comparison.
+The initial prefix through $j$ whole variable pairs is strictly
+below $(3j+1)H$ by the junction and the supplies. The final anchor
+has $3jH$ there, and the last pure transitions cannot increase
+that prefix. Thus at all observations this prefix lies in
+$[3jH,(3j+1)H)$.
+
+Read variable $j+1$ as true when its first-column prefix reaches
+$(3j+2)H$ just after the negative part. In particular $z$ is false.
+Consider a copy without deficits. After its first filter every
+pair boundary is exactly $3jH$, since it is at most that much and
+is nonincreasing until the end of this clean copy, where it is
+at least that much. For a false negative literal the first-column
+prefix must still reach $(3j+2)H$ after its test. It cannot exceed
+that value at entry, so the tested column is full with unchanged
+prefix. For a false positive literal the first-column prefix
+is below $(3j+2)H$ before its filter. The filter brings this to
+at most $(3j+1)H$, so the second column is full and its prefix
+is unchanged. Now the three-position proof of \Sec{read} applies
+inside this copy. It gives a true literal in every original
+homogeneous clause, proving the claim.
+\end{proof}
+
+\paragraph{Completion of \Thm{cells}.}
+On the $p<q$ side the two indicated pairs now suffice.
+For $p>q$ note $e\equiv hk\bmod m$. With $k=0$, the first possible
+positive $e$ is $m$. With $k=m-1$ we have $e\ge m-h$. If $m\ge2h$
+this case is dominated by or equal to $(h,1)$. For all intermediate
+values $1\le k\le m-2$, \Lem{nearcell} gives $e\ge h$ on negative
+inputs. Larger $k$ are covered by $(0,m)$. The displayed minimal
+pairs are mutually incomparable, and the whole constructions
+realize each.
+
+For a scalar objective, the loss is
+$\min(p,q)e+|p-q|rk$. The fourth point on the positive side
+lies on or above the segment from $(h,1)$ to $(0,m)$ since
+$(m-h)(m-1)\ge h$. The inequality is strict when $m>h+1$,
+as in \Fig{fourth}. It follows that the minimum loss on that
+side is $\min(A,B,mA-hB)$. On the negative side $B>A$ and
+the two candidates cost $A$ and $hB-mA$. At equality the
+lemma gives loss at least $ph=A$ on a negative input, attained
+by the small omission.
+
+Finally the transfer itself is a supplied size-optimal whole
+solution on either open word when repriced at $p=q$. Repricing
+further across the boundary makes it strictly beat $AU+BV$.
+This explains the separate third word. The common-price result
+does not assert the globally smallest gap of \Sec{loss}. For
+instance, at sizes $3,5$ and fees $5,7$, the loss here is four,
+while $D=1$ in \eqref{semis} gives $\sigma=1$.

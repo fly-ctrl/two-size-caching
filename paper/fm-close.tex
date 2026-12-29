@@ -1,0 +1,116 @@
+\section{Interpreting and checking the proof}
+\paragraph{Comparison with common conventions.}
+These final observations are mathematical interpretations outside
+the Lean statements. A machine required to halt on all branches can
+enforce \eqref{defnp} with an explicit polynomial clock, for example
+by constructing a unary counter with a fixed number of nested loops.
+It accepts exactly on the short successful paths. A machine already
+subject to an all-branch polynomial bound satisfies \eqref{defnp}
+by increasing the exponent. A fixed number of tapes can be represented
+by tracks, with markers for heads. A left-to-right scan finds the
+scanned symbols and a return scan with local marker updates simulates
+the chosen rule. A polynomial number of steps reaches only polynomial
+distance, so this incurs polynomial overhead. Negative and nonnegative
+indices of a two-sided tape may be folded into two tracks. These facts
+identify the class with the usual NP. Deterministic reductions with a
+separate output tape can also copy back and clear their workspace in
+polynomial time. No equivalence with a third-party Lean definition is
+assumed in the mechanized proof.
+
+The unary languages impose hardness under unary encoding, the
+strong-hardness restriction. \Thm{binary-all} covers the stated two-part binary format.
+Conversions to other standard encodings still require the usual
+polynomial-time translation of fields and validation of syntax.
+Fixed positive rational fees can be expressed in a common integer
+unit. For other thresholds use a ceiling for required profit and
+a floor for an allowed bill. The counting classification in the main paper is separate.
+
+\paragraph{Earlier work.}
+The local computation argument is of Cook--Levin type \cite{Cook}.
+Our independent set proof uses the consistency principle of
+\cite{FGLSS}. There is extensive prior work on mechanizing complexity.
+See for example the Isabelle development of Balbach \cite{Balbach},
+the Lean project \cite{starpos} and the public 3SAT proof interface
+in \cite{CSLib}. We cite these as related work. We did not audit their
+implementations or import their complexity theorems. The purpose here
+is to connect the specific two-size construction to actual languages
+and machine resources. No priority claim about general complexity
+formalization is intended.
+
+\paragraph{Reproduction and limits.}
+The graph proof ends in \code{Twin.PolyCTimeClass}. The direct
+proof reaches \code{Twin.BinaryFinal}, with a further parser
+check in \code{Twin.BinaryFold}.
+See \code{REPRODUCE.md} and \code{PROOF-MAP.md}. The audit
+starts with the specified upstream libraries for Lean~4 and mathlib
+\cite{Lean,Mathlib}. It recompiles the proof tree, checks kernel
+replay, prints the key statements, and compares two traversals for
+the axiom dependencies of every project declaration. Permitted
+axioms are \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}. The use of classical reasoning includes choosing
+numberings of finite alphabets. The kernel, toolchain and host are
+part of the trust boundary. Human inspection of definitions and their
+match to the intended questions is essential.
+
+The proof establishes existence of finite tables. It gives very
+large bounds, and we have not materialized the compiler output for
+a full instance of the general machine-to-machine transformation.
+The independent program checks actual emitted files against the
+graph reduction, raw decoding on small strings and simulations of
+the symbolic transition rules on small commands. It also
+compares all four outputs from signed triples and tests the fixed-address
+checker on small certificates. These check the
+interface and some implementation details. They cannot replace
+either universal direction.
+
+\paragraph{AI contribution and scope of review.}
+OpenAI Codex autonomously conducted the literature search and mathematical
+research, developed the proofs, wrote the Lean formalization and checking
+programs, ran the experiments and wrote and reviewed this supplement.
+The human organizer, \href{https://github.com/fly-ctrl/two-size-caching/blob/v1.0.0/DISCLOSURE.md}{fly-ctrl},
+set the scope, selected the materials and approved publication.
+No independent human verification or peer review is claimed.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{Balbach}
+F.~J. Balbach.
+\href{https://isa-afp.org/entries/Cook_Levin.html}{The Cook-Levin theorem}.
+\emph{Archive of Formal Proofs}, 2023.
+
+\bibitem{Cook}
+S.~A. Cook.
+The complexity of theorem-proving procedures.
+In \emph{STOC 1971}, 151--158, 1971.
+\DoI{10.1145/800157.805047}.
+
+\bibitem{CSLib}
+CSLib Frontier.
+\href{https://www.cslib.io/cslib-frontier/CslibFrontier/Computability/Complexity/Problems/ThreeSAT.html}{ThreeSAT}.
+Lean module documentation, including
+\code{Cslib.Complexity.ThreeSAT\_npComplete}. Consulted December 2026.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich.
+The Lean 4 theorem prover and programming language.
+In \emph{CADE 28}, 625--635, 2021.
+\DoI{10.1007/978-3-030-79876-5_37}.
+
+\bibitem{FGLSS}
+U. Feige, S. Goldwasser, L. Lov\'asz, S. Safra and M. Szegedy.
+Interactive proofs and the hardness of approximating cliques.
+\emph{Journal of the ACM} 43(2), 268--292, 1996.
+\DoI{10.1145/226643.226652}.
+
+\bibitem{Mathlib}
+The mathlib Community.
+The Lean mathematical library.
+In \emph{CPP 2020}, 367--381, 2020.
+\DoI{10.1145/3372885.3373824}.
+
+\bibitem{starpos}
+\href{https://github.com/starpos/lean-np-complete}{starpos/lean-np-complete}.
+Lean repository, project descriptions of the TM0 completeness results.
+Consulted December 2026.
+\end{thebibliography}
+\endgroup

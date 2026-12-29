@@ -1,0 +1,270 @@
+\section{The comparison and the three positions}\label{read}
+
+Let $T$ be the final day. The profit of any selection equals
+the sum of its loads after the last column of each day $0,\ldots,T-1$,
+divided by $ab$. Indeed, $aX=abA$ and $bY=abB$ for each
+individual job. Set $Z=TC/(ab)$. To attain this upper bound one
+must be full at every such daily check. In particular both anchors
+are taken in their entirety.
+
+\begin{lemma}[A local obstruction]\label{two}
+Through each working column the outgoing checkpoint prefix of a
+comparison is at most its incoming checkpoint prefix. If both
+marked columns initially have $2L$ and the prefix through each
+of them is unchanged at the outgoing checkpoint, attainment is
+impossible.
+\end{lemma}
+\begin{proof}
+On any day reached from a full daily check, the starts so far
+have volume at most that of the ends so far. This follows by
+subtracting the previous load and applies after every column.
+A job spanning the day without an endpoint cancels.
+
+Through column $r$ let $S_r,U_r$ be the adjacent checkpoint
+prefixes. Let $P_r,Q_r$ be the sums of first and second straight
+groups, respectively, through $r$. Let $e\in\{0,a\}$ be the selected
+return volume. We have
+\[
+ P_r\le S_r,\qquad Q_r\le P_r+e,\qquad U_r\le Q_r .
+\]
+For the middle inequality add the comparisons at $t+X,t+Y$
+when different and take the single comparison when equal. The
+return ends at column zero exactly once. Its opening is beyond
+the prefixes in the first inequality. Both $S_r$ and $U_r$ are
+multiples of $b$, and $a<b$, so $U_r\le S_r$.
+
+Write $D_r=S_r-P_r\ge0$ with $D_0=0$. At a marked column
+with incoming amount $2L$ the increase is at least $a$. If
+$U_r=S_r$ there, then $D_r\le a$, hence it rose from zero
+to exactly $a$. Between the two marked columns the changes
+are multiples of $b$. A value congruent to $a$ modulo $b$
+cannot be zero just before the other rise. This argument
+allows other checkpoint prefixes to drop.
+\end{proof}
+
+At a junction of pure layers the next prefix cannot increase,
+by the same starts-versus-ends inequality. When the selector
+is reset this conclusion still holds through all variable columns.
+All prefix comparisons below use ordinary column numbers away from
+that one junction.
+
+\begin{lemma}[Filtering]\label{filter}
+Consider a prefix with no reset during a filter, measured from
+a checkpoint immediately before the filter. For a multiple $d$
+of $L$, an input strictly below $d+L$ implies an output at most $d$.
+\end{lemma}
+\begin{proof}
+If the output exceeded $d$, all checkpoint readings in the filter,
+including the input, would be in $(d,d+L)$. In each repetition a
+multiple of $a$ lies between two nonincreasing multiples of $b$.
+If the latter were equal, their value would be divisible by $L$.
+Thus each repetition drops at least $b$, a total of at least $hb=L$.
+\end{proof}
+
+\paragraph{Decoding the variables.}
+At every checkpoint the prefix through the first $i$ complete
+variable pairs equals $3iL$. It is nonincreasing between two
+equal anchor values. Within each pair the first amount is
+nonincreasing and lies in $[L,2L]$. Declare the variable true
+if this amount equals $2L$ just after all negative clauses,
+using the initial anchor if there are none.
+
+A false negative literal has its tested column full throughout
+the negative part. A false positive literal has a first amount
+strictly below $2L$ at the boundary. In the first filter of the
+positive part it falls to $L$ by \Lem{filter}, applied with the
+preceding pair totals included. It stays there. Thus in each test
+of a false literal the tested variable column has $2L$ and its
+prefix is unchanged across the comparison.
+
+\paragraph{Decoding a clause without assuming a fixed choice.}
+The three selector columns have total $4L$ at every checkpoint.
+Suppose all three literals are false. Use prefixes internal to
+the selector, subtracting the fixed $3vL$. After the first
+comparison the first prefix must be strictly below $2L$, since
+otherwise it had value $2L$ on both sides in violation of
+\Lem{two}. After the next filter it is at most $L$.
+The second prefix is therefore at most $3L$. If it still equalled
+$3L$ after the second comparison, the second column would have
+had $2L$ on entry, with unchanged prefix. This again contradicts
+\Lem{two}. The third filter reduces that prefix to at most $2L$.
+Now the third column has to carry $2L$ and the third prefix is
+constant, giving the last contradiction. No positive lower
+bound on individual selector columns is assumed.
+
+\section{One physical realization}\label{write}
+
+Fix any assignment. Within a variable pair allot bands $(2,1)$
+for true and $(1,2)$ for false. For each clause choose a true
+position if possible, and any position otherwise. Give that
+selector column two bands and the others one. These choices
+persist through the clause. Use the stated layouts at the anchors
+and the final layout in the intervening small layer just before
+the final anchor.
+Within each layer allocate bands consecutively in column order,
+and place selected copies at increasing addresses in their
+allotment. Fill every allotment, with the following adjustment
+in a comparison.
+
+If the tested variable column has two bands, leave a small slot
+free at the end of its first group. Otherwise leave the slot in
+the tested selector column. Take the return in this slot. In
+case both tested columns have two bands, leave the last small
+slot free in \emph{both}, taking the one return in the variable
+column's slot.
+This case occurs once per unsatisfied clause and never elsewhere.
+Every marked first group now uses at most $2m-1$ copies.
+The return begins after the slot opens and ends before it is
+reused, as in \Fig{example}. The second groups always fill
+their allotments. We have specified actual jobs including
+the ones active across a change in another column.
+
+At a junction, a band retained in the same column changes hands
+after its old owner closes. Bands that change columns go to a
+later opening position. This holds at both anchors, and on a
+reset all three old selector groups close before any new selector
+group opens. Every selected copy therefore has an aligned block
+throughout its lifetime. In every parallel group take an initial
+segment. It is nonempty since $m\ge2$. All skipped copies can
+use the first member's address at both visits. That member opens
+last and closes first. During any such transient service all
+other selected blocks in use are disjoint from this address.
+In particular identities from different groups at the same
+pair have all closed before the new group opens. Every return
+is taken. This is also a forced execution, at the original capacity
+and with one permanent address per identity.
+
+Each unsatisfied clause leaves exactly $a$ units idle for
+$X$ daily checks. The saving is
+\[
+                  Z-A\cdot\#\{\text{unsatisfied clauses}\}.
+\]
+Together with \Sec{read} this proves the equivalence of \Thm{main}.
+
+\paragraph{Example with both policies.}
+For a check without the conversion from signed clauses, take two
+variables $x,y$ and the clauses $(\neg x,\neg x,\neg x)$ and
+$(x,x,y)$. Use sizes $1,2$, so $K=10$ and $C=20$. There are
+$630$ jobs. The assignment $x=0,y=1$ with the third position
+chosen in each clause gives $260$ small and $200$ large hits.
+The target saving is $460$ at unit fees and $660$ at fees $1,2$,
+on the respective words. If the final $y$ is changed to $x$
+while retaining both variable pairs, the target is impossible.
+Setting both variables false gives exactly one small hit less.
+The minimum bills therefore change from $800$ to $801$ and from
+$1144$ to $1145$. The companion files give all $1260$ requests
+in each case.
+
+\paragraph{A supplied whole solution.}
+Before forming the two names for each variable, introduce a common
+variable $z$ and a fresh $t$ per original clause $(p,q,r)$. Use
+\[
+  (p\vee q\vee t),\qquad(\neg t\vee r\vee z)
+\]
+and include the single additional clause $(\neg z,\neg z,\neg z)$.
+With $z$ false, a valid $t$ exists precisely if the original clause
+holds. With $z$ and all $t$ true only the additional clause fails.
+The two names can always be assigned complementary values.
+Hence a whole solution at $Z-A$ is available without solving
+the instance. For equal unit fees this already gives a one-miss
+decision problem.
+
+\paragraph{Size and lower bounds.}
+Counting individual copies, including the unique return per test,
+gives
+\begin{align*}
+ J &= 2hK+2mN+3c\big(2N[h(m+h)+m+2h]-1\big),\\
+ T &= 2Y+X+3c\big(h(X+Y)+X+2Y\big).
+\end{align*}
+In each comparison two small copies are omitted and one return
+is added. Also $LX/(ab)=mA$ and $LY/(ab)=hB$, so $Z$ is
+an integer. The data, budget and all auxiliary indices have
+polynomial value. Listing the jobs and sorting the endpoints
+takes polynomial time. These observations prove strong hardness.
+For fixed pairs the number of jobs is $O((v+1)(c+1))$.
+Quadratic size bounds here count jobs or events. The unary
+encoding can take more space.
+By sparsification \cite{IPZ}, ETH precludes
+$2^{o(\sqrt J)}$ times polynomial input length, since sparse
+$n$-variable 3-SAT gives $J=O(n^2)$. It also precludes a
+$2^{o(C)}$ dependence with only polynomial dependence on input
+length. Encoding identities in binary still costs $O(\log J)$
+bits per event.
+
+Taking complements on the aggregate path gives a covering instance with
+the same two heights. On each gap the discarded jobs must cover the excess
+of total offered height over $C$, or zero if there is no excess.
+With $A=B=1$ their total fee is their cardinality. Thus even
+minimum-cardinality cover is strongly NP-hard at two heights.
+This rules out FPT by height count alone unless $\mathrm P=\mathrm{NP}$
+\cite[Section~7, p.~15]{CMW}.
+
+\section{A certificate shared by both policies}\label{lp}
+
+The interval LP uses occupied units $0\le y_i\le d_i$ and profit
+$\sum_i(c_i/d_i)y_i$. In the optional case sum $y_i$ on each gap
+with bound $C$. In the forced case sum $y_i$ for strict interiors
+at each event $t$, with bound $C-d_{\mathrm{current}}$.
+The latter implies the former by considering the gap just after
+service. These are relaxations of the aggregate problems and
+provide upper bounds also under address restrictions.
+
+Use the original anchors. At all other pure layers and before
+any adjustment in the comparisons, use amounts
+\[
+ (L+a,2L-a)\quad\text{in every variable pair},\qquad
+ (2L,L,L)\quad\text{in the selector}.
+\]
+Always take the whole return, deducting $a$ from the tested
+selector's first group. Fill copies in order, with at most one
+fractional copy per group. At a marked variable the supply
+suffices since $2a\le L$. The pure transitions are feasible by
+prefix order, including the anchors. During a comparison the
+one deduction and the matching return preserve daily totals
+and the start and change orders give feasibility. Thus the point
+attains $Z$.
+
+The first member of each parallel group is full. While another
+member of the group is served, the first member is absent.
+At an opening compare with the load just after the entire group
+opens, and at a closing with the load immediately before any
+member closes. The other active objects are a subset of those
+present then. Apart from the current object the comparison load
+includes a full first member whenever the current amount is
+strictly below size. This supplies even the mandatory current
+size, so the forced LP is feasible too.
+
+\begin{lemma}\label{vertex}
+The displayed point is a vertex in both LPs.
+\end{lemma}
+\begin{proof}
+Suppose it is the midpoint of two feasible gap vectors. Box-tight
+entries are fixed in both. These include the anchors, returns,
+all selector jobs and every small job. Each tight gap remains
+tight. At every ordinary junction strictly between the anchors
+where the two incident volume profiles agree through the variable
+columns, the gaps after processing each such column are tight.
+Together with the full daily checks they equate cumulative outgoing
+and incoming volumes through each variable column, so the individual
+amounts per column agree too.
+
+Every ordinary checkpoint touches a pure small layer on at
+least one side. This fixes its variable amounts by the preceding
+equalities. At a comparison the entry equalities fix the first
+groups and the exit equalities fix the second groups in variable
+columns. The interior change days need no tightness assumption.
+At most one coordinate per group remains after fixing box-tight
+entries, so both vectors coincide everywhere. A vertex of the
+larger feasible set belonging to the smaller one remains a vertex.
+\end{proof}
+
+\paragraph{Explicit upper certificate.}
+Scale by $ab$. The dual gap price after an event is the day
+difference to the next event, with zero at the end. The price
+on an interval is exactly its scaled fee per unit. For forced
+service move each positive gap price to the next service.
+That service closes a full copy, since each noninitial event
+day begins with such a closing. The gap constraint is the sum
+of that strict-interior constraint and the current copy's upper
+box bound. Give both this price. This substitution preserves
+the dual objective and every column coefficient.

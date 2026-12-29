@@ -1,0 +1,23 @@
+{
+  "capacity": 2,
+  "fees": [
+    1,
+    2
+  ],
+  "sizes": [
+    1,
+    2
+  ],
+  "word": [
+    0,
+    1,
+    0,
+    1
+  ],
+  "budget": 5,
+  "expected": {
+    "path_profit": 2,
+    "optional_bill": 4,
+    "forced_bill": 6
+  }
+}

@@ -1,0 +1,151 @@
+\section{From clauses to a single word}\label{body}
+
+\paragraph{Services and intervals.}
+Number the events in word order. Start empty and test for a hit
+immediately before service. An identity $i$ of size $d_i$ and
+fee $c_i$ has visits $\ell_i<r_i$. A miss pays $c_i$. With optional
+loading it may bypass the cache. With forced loading it must enter
+and can leave immediately after service. Eviction is free and
+only a requested object may enter. An address, when required, is an
+integer $u_i$ divisible by $d_i$ with $0\le u_i\le C-d_i$.
+Simultaneously present identities occupy disjoint half-open blocks
+$[u_i,u_i+d_i)$, with the same address on every use.
+Only jobs selected on a path or identities actually loaded in a cache
+need addresses. Forced loading thus requires an address even for an
+identity missed twice.
+
+Every first visit misses. A hit at the second visit requires residence
+from the first through the second. The selected identities are these
+hits. Their intervals use capacity on all gaps $t$ with
+$\ell_i\le t<r_i$. Conversely, under optional loading, keeping exactly
+a feasible selection and bypassing the others achieves exactly those
+hits. With forced loading add the requirement at each event $t$
+that the current size plus the sum of sizes of selected identities
+with $\ell_i<t<r_i$ be at most $C$. This counts the current object
+once. Under aggregate capacity it suffices by immediate eviction of
+each unselected object and of each object just hit. Under address
+constraints we exhibit the blocks explicitly. Thus the path profit
+or total hit savings $Z$ corresponds to a bill of
+$2\sum_i c_i-Z$. We decide whether to reach at least this saving.
+Membership in NP follows by listing the selection and, where applicable,
+addresses, then sweeping the events.
+
+\paragraph{Source.}
+We start from 3-SAT \cite{Karp}. Clauses have three literal positions
+and may repeat a literal. Give each variable two positive names for
+its two polarities. On these two names impose one all-positive and
+one all-negative clause, duplicating the last name in each.
+They force exactly one name true. Replace each original literal by
+its positive name. The resulting formula has $v$ variables and $c$
+homogeneous clauses. It is satisfiable exactly when the original
+formula is, and the transformation is linear. Ignore unused source
+variables. Process all negative clauses before all positive clauses.
+
+\paragraph{Clock and space.}
+Use integer fees and put
+\[
+ g=\gcd(a,b),\quad h=a/g,\quad m=b/g,\quad L=ma=hb,\qquad
+ X=bA,\quad Y=aB.
+\]
+A \emph{band} is a block of length $L$ starting at a multiple of $L$.
+It holds $m$ small or $h$ large objects. Introduce
+$N=2v+3$ working columns, two per variable followed by three
+selector columns. Use $K=3v+4$ bands and capacity $C=KL$.
+A job starts and ends at ordered pairs (day, column), compared
+lexicographically. It is active from its start up to, but excluding,
+its end. Every copy is a distinct identity. All small jobs last
+$X$ days and all large jobs last $Y$ days, ignoring column numbers.
+The construction begins on day zero.
+
+\paragraph{Pure layers.}
+A layer of one size offers $2L$ per column in parallel copies
+of that size. Each copy starts at the layer's initial day and
+ends at its final day, both at its own column. A large layer
+is called a checkpoint. A filter consists of $h$ repetitions
+of a small layer followed by a checkpoint.
+The initial and final checkpoints, called anchors, have reduced
+supplies as follows. All entries are in bands.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& Each variable pair & Three selector columns\\
+\midrule
+Initial anchor & $(2,1)$ & $(2,1,1)$\\
+Final anchor   & $(1,2)$ & $(1,1,2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{One comparison.}
+Mark two columns $i<j$. Starting on day $t$, offer the two
+successive groups below in each working column. The two groups
+meet exactly at the change day in that column and cover the
+period up to $t+X+Y$. Also offer exactly one small \emph{return}
+from $(t,N+1)$ to $(t+X,0)$.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& First group & Change day & Second group\\
+\midrule
+Marked & $2m-1$ small & $t+X$ & $2h$ large\\
+Unmarked & $2h$ large & $t+Y$ & $2m$ small\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Concatenation.}
+Adjacent pieces share a boundary day. Print the initial anchor,
+then three tests per clause, then a small layer and the final
+anchor. Each test consists of a filter, a comparison and a checkpoint.
+For literal position $j\in\{1,2,3\}$, compare the $j$th selector
+column with the variable's first column for a negative literal
+and its second for a positive one. Use this order of positions.
+Only at the start of each clause's first filter, increase the
+\emph{opening} column numbers of all three selector groups by three.
+Their closing columns stay unchanged. Thus the old selector is
+entirely released before the new one starts.
+
+\paragraph{Producing distinct endpoints.}
+At each pair, list all closes before all opens. Within each parallel
+group distinguish the first copy, close it first and open it last.
+Use increasing copy numbers for remaining ties. The resulting
+$2J$ events are the word. Consecutive events are the edges of the
+path. Loads just after complete pairs are the original loads. During
+a split the load first decreases and then increases. Thus splitting
+preserves the aggregate feasibility of each selection. Every interval
+has positive length and the events give distinct endpoints.
+
+\begin{figure}[ht]
+\centering
+\vectordrawing{\begin{picture}(436,142)
+\lefttxt{1}{127}{\textbf{Time in days}}
+\axisbar{118}{120}{310}{mute}
+\multiput(118,117)(62,0){6}{\color{mute}\line(0,1){6}}
+\ctr{118}{132}{$0$}\ctr{180}{132}{$1$}\ctr{242}{132}{$2$}
+\ctr{304}{132}{$3$}\ctr{366}{132}{$4$}\ctr{428}{132}{$5$}
+\lefttxt{1}{97}{\textbf{Marked, full}}
+\lefttxt{1}{84}{First column of $x$}
+\slab{119}{76}{60}{32}{light}{navy}{2 large}
+\slab{181}{76}{122}{23}{pale}{sea}{3 small}
+\slab{181}{100}{122}{8}{warm}{rust}{\scriptsize 1 return}
+\slab{305}{76}{60}{32}{light}{navy}{2 large}
+\slab{367}{76}{60}{32}{light}{navy}{2 large}
+\lefttxt{1}{56}{\textbf{Marked, half}}
+\lefttxt{1}{43}{Selector 1}
+\slab{119}{39}{60}{16}{light}{navy}{1 large}
+\slab{181}{39}{122}{16}{pale}{sea}{2 small}
+\slab{305}{39}{60}{16}{light}{navy}{1 large}
+\slab{367}{39}{60}{16}{light}{navy}{1 large}
+\lefttxt{1}{18}{\textbf{Unmarked}}
+\slab{119}{10}{60}{16}{light}{navy}{1 large}
+\slab{181}{10}{60}{16}{light}{navy}{1 large}
+\slab{243}{10}{122}{16}{pale}{sea}{2 small}
+\slab{367}{10}{60}{16}{light}{navy}{1 large}
+\end{picture}}
+\caption{Selected jobs for a negative occurrence of a true variable
+in position 1 with the selector choosing position 2. Sizes are 1
+and 2, both fees are 1. The comparison starts on relative day 1,
+the two change days are 2 and 3, and the outgoing checkpoint
+starts on day 4. The return reuses one small slot in the full column.}
+\label{example}
+\end{figure}

@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+% All artwork is drawn in TeX. No external conversion is used.
+\def\DoNotLoadEpstopdf{}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\definecolor{navy}{HTML}{123755}
+\definecolor{sea}{HTML}{006765}
+\definecolor{rust}{HTML}{A44419}
+\definecolor{mute}{HTML}{49616E}
+\definecolor{light}{HTML}{E1EDF3}
+\definecolor{pale}{HTML}{D2ECE8}
+\definecolor{warm}{HTML}{FFE5CF}
+\definecolor{haze}{HTML}{F3F6F8}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,citecolor=sea,urlcolor=sea,
+  pdftitle={\metatitle},
+  pdfsubject={\metasubject},
+  pdfauthor={}]{hyperref}
+\usepackage{bookmark}
+\urlstyle{same}
+\makeatletter
+\def\ps@opening{%
+ \let\@oddhead\@empty
+ \let\@evenhead\@empty
+ \def\@oddfoot{\hbox to\textwidth{\footnotesize\color{mute}%
+ \href{https://github.com/fly-ctrl/two-size-caching/releases/tag/v1.0.0}{\textbf{fly-ctrl}}%
+ \enspace Project Organizer and Repository Maintainer\hfil
+ \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}%
+ \enspace\textperiodcentered\enspace
+ \href{https://github.com/fly-ctrl/two-size-caching/blob/v1.0.0/LICENSE.md}{Scope and exceptions}%
+ \quad\thepage}}%
+ \let\@evenfoot\@oddfoot}
+\def\ps@review{%
+ \def\@oddhead{\vbox{\hbox to\textwidth{\small\color{mute}%
+ \shortname\hfil\rightmark}\kern4pt\color{light}\hrule height.6pt}}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\hbox to\textwidth{\footnotesize\color{mute}\seriesname\quad v1.0.0\hfil\thepage}}%
+ \let\@evenfoot\@oddfoot
+ \def\sectionmark##1{\markright{\thesection\quad ##1}}%
+ \def\subsectionmark##1{}}
+\makeatother
+\pagestyle{review}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{1.1pt}
+\setlength{\textfloatsep}{13pt plus3pt minus2pt}
+\setlength{\intextsep}{12pt plus2pt minus2pt}
+\raggedbottom
+\clubpenalty=7000
+\widowpenalty=7000
+\displaywidowpenalty=5000
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\mset}[1]{\langle #1\rangle}
+\newcommand{\Thm}[1]{Theorem~\ref{#1}}
+\newcommand{\Lem}[1]{Lemma~\ref{#1}}
+\newcommand{\Sec}[1]{Section~\ref{#1}}
+\newcommand{\Fig}[1]{Figure~\ref{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\DoI}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\input{diagrams}

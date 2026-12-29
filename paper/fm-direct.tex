@@ -1,0 +1,126 @@
+\section{One instance for six languages}\label{six}
+We now require fixed addresses as an additional option for each
+language. For a path every selected job $i$ has an address $u_i$
+divisible by $d_i$ and occupies the cells in $[u_i,u_i+d_i)\subseteq
+[0,C)$ throughout its interval. For a cache, place the identities
+required at a service in disjoint blocks of this form. They are
+$P_{t+1}$ in optional mode and $P_{t+1}\cup\{i_t\}$ in forced mode.
+Use the same address each time an identity is needed, including
+transient loads. Addresses of unused identities are irrelevant.
+The file format is unchanged.
+
+\pagebreak
+\begin{theorem}\label{deliver}
+All six languages are $\NPm$-complete. For any $H\in\NPm$ there
+are four deterministic polynomial-time transducers. On the same
+input $x$ their respective outputs are
+\begin{enumerate}
+\item a path file with target $Z$,
+\item a cache file with budget $2\sum_i c(d_i)-Z$,
+\item the occupied units of a common optimal vertex of both aggregate
+LPs, attaining $Z$, and
+\item a list giving a whole selection of profit $Z-A$ and permanent
+addresses feasible for this path and both policies.
+\end{enumerate}
+The two files describe the same endpoints and capacity. For each
+of the six decisions the corresponding file is accepted exactly
+when $x\in H$.
+\end{theorem}
+
+\paragraph{What is supplied.}
+In output 3, $y_i$ lies between zero and $d_i$ and earns
+$y_ic(d_i)/d_i$. Use the path constraints on every gap for the
+optional LP. For the forced LP sum the coordinates of intervals
+strictly crossing a service, adding the entire current size.
+The proof uses the midpoint test for a vertex in each feasible
+region. In output 4, the entry $2u_i+b_i$ gives the address
+and the selection bit $b_i$. Keeping the indicated identities
+between visits gives a bill exactly $A$ above the budget.
+All four outputs use the unary field convention. The two auxiliary
+lists require no rounding. In particular, the witness at $Z-A$
+can be printed even on a negative instance.
+
+\begin{proof}
+We explain the extra formal steps, using the combinatorial theorem of
+the accompanying manuscript \emph{Two Sizes Suffice for Hard Offline
+Caching}, Sections~2--5. It is proved in the same Lean development
+(\code{Twin.Mist.proved}). We use its first construction with loss
+$A$, including the extra variable allowing one false clause.
+
+\emph{A uniform source.}
+Use the colors and compatibility tests of \Lem{graph}. For each of
+the $v$ vertices introduce a variable $x_j$. For each color $i$
+use flags $f_{i,0},\dots,f_{i,v}$, fixing the first true and the
+last false. For $0\le j<v$ impose
+\[
+ \neg f_{i,j}\lor f_{i,j+1}\lor
+ \begin{cases}
+   x_j & \text{if vertex $j$ has color $i$,}\\
+   \neg f_{i,j} & \text{otherwise.}
+ \end{cases}
+\]
+A true-to-false step requires a chosen vertex of that color.
+For every ordered pair of distinct incompatible vertices impose
+$\neg x_j\lor\neg x_l$. Duplicate literals in short clauses and
+fill unused pair positions with tautologies. A consistent choice
+makes the flags true up to and including the chosen index, then
+false. Conversely any satisfying assignment supplies a consistent
+choice. This gives $v+k(v+1)$ variables and $2k+kv+v^2$
+signed triples, with every literal accessible by terms.
+See \code{Twin.Relay.from\_check} and \code{Twin.Relay.uniform}.
+
+
+\emph{Printing and using the objects.}
+The conversion to homogeneous triples uses regularly indexed pairs,
+one extra switch, and one auxiliary variable per input clause.
+Each clause gives a fixed number of layers. In Lean, the induction
+invariant for a list of jobs states that we can evaluate the sum
+of any uniform function of the job number, job fields, designated
+copy bit, and an extra integer. Concatenation shifts the numbers
+in the second list by the length of the first. For a sequence of
+clauses, the job offset and clock offset of a given clause are its
+index times fixed expressions in the formula width and alphabet.
+Thus even the sum over a variable number of clauses needs only
+bounded sums of fixed depth. A test for equality to the desired
+number reads off a single entry. Counting smaller endpoint keys
+gives the actual rank, including every tie. Summing the identities
+with an endpoint of a specified rank recovers the unique request.
+
+For the third output use the extra integer for LP occupation.
+For the fourth take the switch assignment, choose the first true
+position in each homogeneous clause if there is one and the first
+position otherwise. The bands in a layer are then known locally.
+The address calculation uses the prefix volume and the copy index.
+Skipped copies borrow the address of copy zero. The unique return
+uses the last small slot of the tested variable column when that
+column has two bands, and of the tested selector column otherwise.
+The last small layer takes the final anchor profile.
+The proof constructs explicit choices and checks them under
+concatenation in \code{Twin.Pledge.written}. The polynomial term
+construction for their list is \code{Twin.Pledge.uniform}.
+
+Numbering objects by consecutive integers preserves the requests,
+block constraints and bills. It acts by a permutation on coordinates
+of both LPs, preserving objective, constraints and the midpoint test.
+The packaged conclusions \code{Twin.Relay.transducers} and
+\code{Twin.Pledge.four} follow by compiling the respective terms
+as in \Sec{compiler}. A second implementation sorts events, assigns
+their ranks, then sorts these ranks into left and right endpoint
+lists. The equality to all four specified files follows from the
+serialization lemmas and \code{Twin.Pledge.executable}.
+
+\emph{Membership with addresses.}
+Check the input as in \Sec{check}. For the path guess zero for an
+unselected job and $1+u_i$ otherwise. Check every address, every
+overlapping selected pair, and the fee sum. Disjoint occupied cells
+imply the capacity bound on every cut. For caching guess addresses
+and the full inventory matrix. Check the initial state, each growth
+constraint, required sets, occupied volume, divisibility, pairwise
+disjointness and actual miss bill. Clip an address to $C$ if it
+exceeds $C$. This can only affect identities never required.
+All witness entries fit the bound $C+1$. Using \eqref{guess} and
+the clipping argument of \Sec{compiler} directly gives accepting
+computations precisely for positive inputs. The final declaration is
+\code{Twin.Pledge.all\_six}. It uses \code{Twin.Pledge.member}
+and \code{Twin.Relay.membership} for the three additional languages.
+\end{proof}

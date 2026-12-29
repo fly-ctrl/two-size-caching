@@ -1,0 +1,153 @@
+\section{Uniform local verification}\label{local}
+The proof uses the same notion of uniform generation on both sides.
+Figure~\ref{map} shows the division of labor. The compiler is needed
+even though all of the arithmetic below is elementary. A statement
+that bounds output length alone would allow arbitrary decisions to
+enter through single output bits.
+
+\begin{figure}[ht]
+\centering
+\vectordrawing{\begin{picture}(432,132)
+\slab{0}{99}{109}{29}{light}{navy}{time-bounded table}
+\slab{162}{99}{106}{29}{pale}{sea}{nine-read tests}
+\slab{314}{99}{117}{29}{warm}{rust}{conflict graph}
+\put(109,113){\vector(1,0){52}}
+\put(268,113){\vector(1,0){45}}
+\slab{314}{51}{117}{28}{light}{navy}{bit printer}
+\put(373,99){\vector(0,-1){19}}
+\slab{162}{51}{106}{28}{pale}{sea}{three-read tests}
+\slab{0}{51}{109}{28}{light}{navy}{target semantics}
+\put(109,65){\vector(1,0){52}}
+\slab{0}{1}{199}{27}{pale}{sea}{nondeterministic machine}
+\slab{218}{1}{213}{27}{warm}{rust}{deterministic transducer}
+\put(180,51){\vector(0,-1){22}}\put(373,51){\vector(0,-1){22}}
+\righttxt{172}{40}{\scriptsize compile certificate check}
+\righttxt{365}{40}{\scriptsize compile output}
+\end{picture}}
+\caption{Membership follows the middle row from left to right and then
+down. Hardness follows the top and the right side. The graph-to-file
+lemma identifies the bit printer's output with the actual target.}
+\label{map}
+\end{figure}
+
+\subsection{Bounded sums as programs}
+A term may read a nonnegative constant, a stack argument, or an input
+entry indexed by a term. Entry zero holds $n=|x|$, and entry $i+1$
+holds input bit $i$, with zero extension. Initially all arguments are
+zero. The remaining operations are arithmetic $+,\clip,\times,\div,\bmod$,
+a branch on zero and bounded summation
+$\sum_{i<u}v(i)$ with $i$ pushed onto the argument stack.
+Here $\clip$ truncates subtraction at zero, division by zero gives zero,
+and remainder by zero returns the dividend. Both $u$ and the body $v$
+are terms. A test succeeds when its term returns zero. Comparisons,
+Boolean operations, and bounded existential and universal quantification
+are expressible, for instance by summing indicators. A printer is
+a pair of terms for the length and the test for bit one at a supplied
+output position.
+
+\begin{lemma}\label{polycost}
+For a fixed term with input entries and arguments bounded by $m$, the
+sum of one plus the value at each evaluated node, even charging both
+branches and all iterations, is bounded by a fixed polynomial in $m$.
+For a fixed printer the output length and total such work of computing
+the length and every bit are polynomial in $n$.
+\end{lemma}
+\begin{proof}
+Induct on terms. An arithmetic result on $u,v$ is at most $u+v+uv$.
+For a loop, bound the cost and value of the limit by $p(m)$.
+The new argument is at most $p(m)$. If $q$ is a nondecreasing
+polynomial bound for the body, the total body cost and the sum of its
+values are each at most $p(m)q(m+p(m))$. Use this bound twice to
+account also for the loop's output value. The same calculation with
+a loop over the printed positions proves the final assertion.
+See \code{Term.polynomial} and \code{Program.time}.
+\end{proof}
+
+\paragraph{Uniformity in Lean.}
+\code{Easy R f} supplies a \emph{single} term evaluating to $f(x)$
+in environment $R(x)$ for all $x$ in the indexing type.
+\code{Fast} gives the analogous predicate. A \code{View} transports
+such terms to a larger context with the same input entries.
+In particular one may add a bounded loop variable. The interface for
+a table requires evaluability of its entry at \emph{any} evaluable index
+after \emph{any} such transport. This handles nested loops without
+choosing a family of unrelated terms by row. Instantiating the enlarged
+context at the output position produces the two actual printer terms
+(\code{programs}). A separate substitution lemma, \code{Counter.Model.eval},
+translates a term when even the input entries themselves require
+evaluation.
+
+\subsection{The local class}
+Fix a constant $r$. A checker supplies a row count $R(x)$, a
+bound $D(x)$, addresses $\alpha(x,t,j)$ for $t<R(x)$, $j<r$,
+and a predicate $V(x,t,v)$ on $r$ answers. These are uniform in the
+sense above. In particular, the addresses are independent of all answers.
+Define $x$ to pass if there is a function $w:\N\to[ D(x)+1 ]$ with
+\[
+   V\bigl(x,t,(w(\alpha(x,t,j)))_{j<r}\bigr)
+           \qquad\text{for every }t<R(x).
+\]
+Let $\LPred$ consist of the languages so recognized, allowing $r$
+to depend on the language. The expression bounds imply that on any
+input only a polynomial prefix of the function is relevant.
+
+\begin{lemma}[Tableau]\label{tab}
+$\NPm\subseteq\LPred$ with $r=9$.
+\end{lemma}
+\begin{proof}
+For the machine and horizon $T$ in \eqref{defnp} put
+$W=n+T+1$. For $0\le t\le T$, store starting at $(W+5)t$
+\[
+ q_t,\ h_t,\ u_t,\ v_t,\ d_t,\ z_{t,0},\ldots,z_{t,W-1}.
+\]
+These denote state, head, read symbol, write symbol, direction and
+the represented tape cells. All entries can be bounded by $T$ plus a
+constant for the machine and input alphabet. Index the $(T+1)W$ tests
+by $(t,i)$. Read the first five entries of row $t$ and $z_{t,i}$,
+then $q_{t+1},h_{t+1},z_{t+1,i}$. Ignore the latter three when $t=T$.
+At time zero check initialization including cell $i$. At $T$ check
+acceptance. For $t<T$ test the following.
+\begin{itemize}
+\item If $h_t=i$, require $z_{t,i}=u_t$.
+\item Require $(q_t,u_t,q_{t+1},v_t,d_t)$ to be permitted by the
+table or to be the idle step. Test the indicated head movement.
+\item Require $z_{t+1,i}$ to be $v_t$ if $h_t=i$ and $z_{t,i}$ otherwise.
+\end{itemize}
+All tests for a step see common transition data, including at cells
+other than the head. From the movement test $h_t\le t<W$. Thus the
+read symbol is checked somewhere. Rebuild each configuration with zeros
+beyond the represented tape. No change there is necessary, even on
+the last move. Conversely a padded run supplies all rows and the
+unused entries can be set to zero. Fixed powers, finite table tests
+and flattening by division and remainder have fixed terms.
+See \code{TM.accepts\_iff}, \code{TM.uniform} and \code{TM.local\_np}.
+\end{proof}
+
+\begin{lemma}[Consistent answers]\label{graph}
+From any uniform local checker one obtains an evaluable undirected
+conflict graph and positive integer $k$ such that independent sets of
+size $k$ exist exactly on passing inputs.
+\end{lemma}
+\begin{proof}
+Use one distinguished vertex and, per row, one vertex per possible
+answer tuple, valid or invalid. Color by row with the distinguished
+vertex alone in its own color. Set
+\[
+  k=R+1,\qquad v=1+R(D+1)^r
+\]
+for the target and vertex count. Two vertices can coexist only if
+their colors differ. Each ordinary vertex in the pair must pass its row
+test and agree with itself whenever two addresses within the tuple
+coincide. Two ordinary vertices must also agree on every common
+address. Put an edge precisely on incompatible pairs.
+A passing witness supplies one answer per position. Conversely an
+independent $k$-set includes every color. Each ordinary vertex is
+checked even when there is only one row, because it must coexist with
+the distinguished vertex. The pairwise and internal checks allow us to
+paste answers, using zero elsewhere. Zero rows cause no difficulty.
+Tuple digits in radix $D+1$ are obtained by division and remainder
+(when $D=0$ the only tuple is all zeros). All tests are uniform since
+$r$ is fixed. This is the consistent-answer construction familiar
+from verifier graphs \cite{FGLSS}. See \code{Check.accepts\_iff}
+and \code{Uniform.graph}.
+\end{proof}

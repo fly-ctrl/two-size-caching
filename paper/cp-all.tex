@@ -1,0 +1,179 @@
+\section{All attainable amounts}\label{all}
+
+How much can the hardness of the top value tell us about the other
+values? Fix integer fees, let $w=\gcd(A,B)$ and put
+$M=\mset{A,B}$. For $U=M,\calS$ let $g_U$ count the nonnegative
+multiples of $w$ absent from $U$. Both sets are additive and
+\[
+                         M\subseteq\calS\subseteq w\N .
+\]
+Indeed $A,B\in\calS$ and the signed representation in the proof
+of \Lem{lists} gives the second inclusion. All exceptions are below
+$AB$. For any multiple of $w$, one of $0,B,\ldots,(A-1)B$ has
+the right residue modulo $A$. If the amount is at least $AB$,
+the remainder is a nonnegative multiple of $A$.
+
+\begin{theorem}\label{amount}
+For each fixed alphabet a reduction from a 3-CNF formula $\Phi$
+uses at most quadratically many jobs and gives the \emph{same} attainable set of profits
+or savings in all models of \Thm{main}. This set is
+\begin{equation}\label{allowed}
+ \{z\in[0,Z]\cap M : Z-z\in\calS,\quad z<Z\ \text{or}\ \Phi
+ \text{ is satisfiable}\}.
+\end{equation}
+The common LP vertex has value $Z$. One may prescribe any multiple
+of $w$ above an explicit quadratic bound, with a number of jobs linear
+in that prescribed value. Every smaller attainable value has a
+construction in time polynomial in the resulting instance size, even without an assignment.
+The number of distinct profits, or equivalently of distinct bills, is
+\begin{equation}\label{number}
+              Z/w-g_M-g_{\calS}+\ind[\Phi\text{ is satisfiable}].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For each residue represented in $\calS$ modulo $A$ take its least
+\emph{positive} representative $d\in\calS$. These are at most $AB$,
+using $A$ for residue zero and the multiples of $B$ above for the
+rest. Superimpose the lists of \Lem{lists} for those $d$, with
+the same last tick. The default takes all the $R$ lists. Changing
+just the list for $d$ to its $F$ list loses exactly $d$ and frees
+at least one normalized unit on the last tick.
+
+Use \Sec{loss} with this combined prefix. Size each of the two
+long-job reserves to accommodate the largest requirement over
+the default and all alternatives. The common fillers are determined
+by the default alone. For any alternative, the bound on how many
+extra fillers must go in the reserves depends only on the default
+counts. Thus the same address argument works separately for each
+choice. Write $P$ for the combined LP value of prefix and body.
+Every whole loss from $P$ lies in $\calS$, by restricting to the
+two parts and using additivity. Loss zero is possible precisely
+when $\Phi$ is satisfiable. For each $d$, the corresponding
+alternative with the switch true realizes $P-d$.
+
+Append $x$ small and $y$ large identities, each with adjacent
+visits. Require
+\[
+   Z=P+Ax+By,\qquad y\ge A,\qquad Ax\ge P+By.
+\]
+Whenever $w\mid Z$ and $Z\ge2(P+2AB)$, choose $A\le y<2A$
+with $By\equiv Z-P\bmod A$, then take $x=(Z-P-By)/A$.
+This works since $P$ is a whole fee sum. One may use the job bound
+times $\max(A,B)$ in place of $P$ in the sufficient lower bound.
+These serial jobs preserve vertex optimality by taking all of
+them, and losses on them belong to $M$. Thus the conditions
+in \eqref{allowed} are necessary.
+
+Conversely, for $0<Z-z\le Ax$, write $Z-z=d+kA$ by minimality
+in its residue. Use the alternative for $d$ and skip $k$ small
+jobs in the suffix. If $Z-z>Ax$, then $z<Z-Ax\le Ax$. Write
+$z=uA+vB$ with $0\le v<A$ by reducing the number of large jobs
+modulo $A$. Now $u\le x$, so use only the suffix. Skipped
+identities can all be serviced at address zero when nothing is
+kept. For $z=Z$, take the full suffix and use the original
+satisfying construction. The two forbidden regions at the ends
+are disjoint since $Z\ge 2AB$. Removing their holes and testing
+the top gives \eqref{number}.
+\end{proof}
+
+For sizes $2,3$ and fees $4,5$ the bottom holes are
+$1,2,3,6,7,11$ and the only top hole below $Z$ is $Z-1$.
+For $A=1$ all integers below $Z$ occur. In general, setting
+$Z=w(2(Q+2AB)+g_M+g_{\calS})$ for any quadratic integer bound
+$Q\ge P$ makes the count odd exactly on satisfiable formulas.
+This proves strong NP-hardness of its parity for every pair.
+It counts amounts, regardless of how many executions attain each.
+
+
+\subsection{Counting distinct amounts exactly}
+
+Let $\Theta_2^{\mathrm P}=\mathrm P^{\mathrm{NP}[O(\log n)]}$,
+and write $\mathrm{FP}^{\mathrm{NP}[O(\log n)]}$ for the corresponding
+function class. We use the bounded-query perspective on optimization
+and parity \cite{Krentel,Wagner}. Number bits starting with bit zero.
+
+\begin{theorem}\label{logarithmic}
+For each model of \Thm{main} counting distinct attainable amounts
+is $\mathrm{FP}^{\mathrm{NP}[O(\log n)]}$-complete under polynomial-time
+metric reductions. For every fixed alphabet, bit
+$\nu_2(\sigma/w)$ of this count is $\Theta_2^{\mathrm P}$-complete
+under polynomial-time many-one reductions. This is parity for
+equal fees and for size-proportional fees.
+\end{theorem}
+\begin{proof}
+There are polynomially many amounts since the alphabet is fixed.
+A certificate of at least $k$ distinct amounts lists $k$ solutions.
+Binary search proves membership, also counting zero if attainable.
+
+Divide fees and amounts by $w$ throughout this proof and reuse
+the letters $A,B,\calS,M,\sigma$. The two fees are now coprime.
+Let
+\[
+       U=\mset{d-\sigma : 0<d\in\calS}.
+\]
+Here the brackets denote all finite sums, including the empty sum.
+This is the blowup of a numerical semigroup
+\cite[Definition~2.1]{BH}. It contains $\calS$, by adding
+$\sigma$ before subtracting it. Hence all its holes are below
+$AB$. Its membership below that bound is a constant finite
+computation.
+
+Given a list of formulas, append $AB$ fixed unsatisfiable ones.
+Use \Thm{amount} separately, padding the numbers of variables
+and clauses to agree, so all capacities agree. One may add a
+fresh variable for tautologies. Give each component its own
+identities. Concatenate the words. Complete visits inside each
+component imply independence, also for permanent addresses.
+Let $V$ be the sum of the prescribed LP values and $r$ the
+number of unsatisfiable formulas including padding. The whole
+maximum is $V-r\sigma$. Append a fresh serial suffix as before
+with $y\ge A$ and $Ax\ge V+By$. The new maximum is
+\[
+                         W=V-r\sigma+Ax+By .
+\]
+
+We claim that the set of attainable amounts is exactly
+$\{z\in M: z\le W,\ W-z\in U\}$. Necessity follows by measuring
+loss from each \emph{whole} maximum. At a negative component
+one subtracts $\sigma$ from a positive loss in $\calS$.
+For sufficiency put $k=W-z$. If $k>Ax$ use just the suffix.
+If $AB\le k\le Ax$, omit a representation of $k$ in the suffix.
+Finally, if $k<AB$ write it as a sum of at most $k$ positive
+generators $d-\sigma$ of $U$. Assign one to each of that many
+distinct negative components. Each can lose $d$ from its LP
+value by \Thm{amount}, since $d<AB+\sigma$ and the remaining
+value is at least $AB$. Use the whole maximum elsewhere.
+This proves the claim.
+
+Thus the count is $W+1-g_M-g_U$. For a list of $\ell$ original
+formulas with $s$ satisfiable it takes the form
+\[
+     b_0+\sigma s,\quad
+     b_0=V-(\ell+AB)\sigma+Ax+By+1-g_M-g_U .
+\]
+For an explicit calibration put $F=2(V+2AB+1)$ and prescribe
+\[
+        V+Ax+By=(F+\ell+AB)\sigma+g_M+g_U-1 .
+\]
+This exceeds $2(V+2AB)$, so we can choose $y\in[A,2A)$
+and solve for $x$ exactly as before. The count is now
+$(F+s)\sigma$. All numbers stay polynomial. Division by
+$\sigma$ and subtraction of $F$ recover $s$. The stated bit
+equals $s\bmod 2$ since $F$ is even.
+
+For completeness, any polynomial-time algorithm making
+$O(\log n)$ adaptive NP queries has only polynomially many binary
+answer transcripts. Pad to fixed length with trivial queries.
+Call a transcript feasible if every positive answer has an
+accepting certificate, simulating queries along that transcript.
+The largest feasible binary index $t$ is the true transcript,
+by the first differing answer. For every positive index $j$ up to
+the maximum, encode in 3-CNF the NP test that a feasible index
+at least $j$ exists. Exactly $t$ tests pass, so one count and
+polynomial postprocessing recover the algorithm's output. For a
+decision algorithm replace each index $i$ by $2i+f(i)$, where
+$f(i)$ is its final output on that transcript. The same threshold
+tests now give $s=2t+f(t)$. Finally $\sigma=1$ in the normalized
+equal-fee and proportional cases, directly by \eqref{semis}.
+\end{proof}

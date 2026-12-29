@@ -1,0 +1,123 @@
+\section{From the graph to the printed file}\label{compilegraph}
+We give the argument here to make the proof independent of any
+hardness theorem for graphs. This route uses an enlarged cache for
+forced service. The six-language proof in \Sec{six} keeps the same
+word and capacity for both loading policies.
+
+\begin{lemma}[Printable reduction]\label{file}
+Let $1\le k\le v$, with $k,v$ and each adjacency test given uniformly.
+For each of the three target languages a fixed printer produces a valid
+instance which is positive exactly when the $v$-vertex graph has an
+independent $k$-set.
+\end{lemma}
+\begin{proof}
+Write $g=\gcd(a,b)$, $m=b/g$, $h=a/g$, $L=ma=hb$,
+$X=bA$, $Y=aB$. Use capacity $C=kL$. Endpoints are first given
+by a day and column, in lexicographic order. At a tie put ends
+before starts. Within a group use identity order.
+Each small job lasts $X$ days and each large job $Y$ days.
+
+Number the columns $1,\ldots,v$. A checkpoint has $h$ large jobs
+per column. Start with a checkpoint. Use $vkh+1$ scans, each
+testing the empty set and then testing the pair of endpoints of
+every edge. Follow every test with another checkpoint.
+The test of a marked set $M$ starts on some day $u$, runs for $X+Y$
+days, and offers the following jobs.
+\begin{itemize}
+\item Outside $M$, offer $h$ large jobs followed by $m$ small jobs
+in each column, the second group starting when the first ends.
+\item Inside $M$, offer $m-1$ small jobs followed by $h$ large jobs
+in each column, with the same convention.
+\item Add just one small job from $(u,v+1)$ to $(u+X,0)$.
+\end{itemize}
+All jobs except the last kind stay in their column. With $s$ tests
+and final day $U=Y+s(X+2Y)$ the target is
+\[
+ H=CU/(ab)=k(hB+s(mA+2hB)).
+\]
+Each job contributes its size times its duration to the sum of
+end-of-day loads, hence $ab$ times its fee. Profit at least $H$
+therefore forces every such load from day $0$ to $U-1$ to equal $C$.
+
+An independent set of size $k$ receives $L$ units per chosen column.
+Take all straight jobs there. Whenever one chosen column is marked
+take the extra job in its place for the missing $a$ units. It starts
+after all column starts and ends before all changes on its ending day.
+This is one choice of actual jobs satisfying capacity even between
+consecutive events on the same day. It fills every measured day.
+
+Conversely suppose every measured load is full. At any change day,
+through any column $j$, the size of starts cannot exceed that of ends
+since the preceding day was full. Every job crossing the day cancels
+in this comparison. Around one test let $S_j,U_j$ be the two checkpoint
+prefix loads. Let $P_j,Q_j$ denote the prefix totals of the first and
+second straight groups, respectively. If the extra amount is
+$e\in\{0,a\}$, then for $1\le j\le v$,
+\[
+    P_j\le S_j,\qquad Q_j\le P_j+e,\qquad U_j\le Q_j.
+\]
+The middle inequality sums the comparisons on the distinct days in
+$\{u+X,u+Y\}$. The extra job ends at column zero exactly once.
+Since the checkpoint loads are multiples of $b>a$, every checkpoint
+prefix is nonincreasing. The potential $\sum_{j=1}^v S_j/b$ lies
+in $[0,vkh]$. There must be a scan with no strict drop.
+
+In that scan the empty test has $P_v+e=C$ with $b\mid P_v,C$, so
+$e=0$. All its $Q_j$ equal $S_j$. By successive differences each
+checkpoint column is a multiple of both $a$ and $b$, at most $L$,
+and so precisely $k$ columns are full. In an edge test the differences
+$S_j-P_j$ lie in $[0,a]$, starting at zero for $j=0$. At an unmarked
+column the change is a multiple of $b$ and therefore zero. At a marked
+full column the difference increases by at least $a$. Both endpoints
+cannot be full. This proves independence.
+
+Replace endpoints with their distinct ranks. Old gaps persist and a
+split group consists of decreases followed by increases, so feasibility
+is preserved. With $J$ jobs write the two endpoint lists for flow, or
+use the event identities as the optional request string. To save the
+second fee of a given identity one must keep it continuously from its
+first to its second request. Conversely keeping just the chosen objects
+over these half-open intervals realizes precisely their savings. The
+optional budget is $2\sum_i c(d_i)-H$. This is nonnegative since $v\ge k$
+and $2(m-1)\ge m$, even using just the offers guaranteed in every
+column. For forced service follow each of the $2J$ requests, including
+the last, by a pair of requests to its own fresh large identity. Increase
+capacity by $b$ and the budget by $2JB$. The pair enforces the
+old gap bound even when it misses twice. It can save at most $B$.
+Conversely keep every pair, using the extra space also at the original
+services. Both sizes occur, since there is a checkpoint and a test.
+
+\paragraph{Uniform output.}
+The graph is read above the diagonal. To find the edges in a specified
+order, count for each true edge the true edges with smaller key.
+Use remainder by one plus the edge count for the test index within
+a scan. Checkpoints and tests have known starting dates, with successive
+test starts differing by $X+2Y$. To evaluate a sum over jobs, first sum
+over tests and checkpoints, then over columns, groups and copy indices,
+including the one extra job separately. Identity offsets within any
+concatenation are sums of earlier counts. Thus both a count and the
+sum of any uniformly specified expression on an identity and its job
+record are evaluable. Formally \code{tally\_build} proves this for the
+recursive job table. The sum interface permits nested uses, such as
+finding a rank for the job currently being processed.
+
+For job index $i$ and event bit $\epsilon$ (one for an end), the
+key at day $t$, column $j$, is
+\[
+  \big(2(t(v+2)+j)+1-\epsilon\big)\cdot 2J+2i+\epsilon .
+\]
+Its rank is the count of smaller keys (\code{moment\_eq}).
+A sum selecting the unique identity at a given rank yields a request.
+For forced output use quotient and remainder by three and the separate
+indices of the fresh identities. The total sizes of all lists, their
+entries, and the two thresholds are therefore evaluable. A bit of the
+unary file is one exactly at the end of a field, found by summing
+preceding field lengths and adding the field's value. The main formal
+links are \code{Matrix.translate}, \code{translate\_iff} and
+\code{from\_graph}. The equivalence uses the same file that the
+program emits.
+\end{proof}
+
+Combining Lemmas~\ref{tab}--\ref{file} yields a printer from every
+language in $\NPm$. It remains to verify the targets and to compile
+the printers and the checkers into actual machine tables.

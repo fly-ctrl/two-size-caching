@@ -1,0 +1,92 @@
+
+\section{Binary fields, with no bound on the input values}\label{binary}
+
+\begin{theorem}\label{binary-all}
+The conclusions of \Thm{deliver} hold with binary numeral fields
+in all six problems and in all four outputs. They hold, in
+particular, for sizes $1,2$ with either equal unit fees or fees
+$1,2$. Both encodings and the four transducers for each are
+included in the machine-level proof.
+\end{theorem}
+
+\paragraph{Format.}
+Split a string of even length into two equal parts.
+The first part is a sequence of blocks $0^d1$ with $d\ge 0$,
+one per field. In order, the second part gives $d+1$ binary
+digits for the corresponding field, least significant first.
+We allow high zero padding. For example the list $(0,2,5)$
+has header $101001$ and payload $001101$.
+The writer uses $d=\lfloor\log_2 j\rfloor$ for $j>0$ and $d=0$
+for $j=0$. Thus a list takes exactly twice the sum of the
+ordinary binary widths. Reject an invalid split or header.
+On a valid split, submit the resulting natural numbers to the
+same numerical tests as before, including checking the list
+length and all domains.
+
+\begin{proof}
+In namespace \code{Twin.Binary}, \code{inverse} proves the list
+round trip. To locate the bit in a payload position, count
+the earlier ones in the header. This gives the field number.
+Subtract the total width of preceding fields to obtain the bit index.
+Conversely the sum over the first $k$ digits of the writer, weighted
+by powers of two, gives $j\bmod 2^k$. At the field width this
+recovers $j$. The declarations \code{same\_write} and
+\code{decode\_iff} relate the executable list operations to these
+definitions, including rejection by the parser. The theorem
+\code{tail\_iff} verifies the same parser with a tail-recursive
+scan starting at the right ends of the two lists.
+
+\emph{Computing the outputs.}
+For a term value $n$, compute $\lfloor\log_2 n\rfloor$
+(with value zero at zero) by counting powers of two strictly
+above one and at most $n$. A positive integer is a power of two
+precisely when it has no odd divisor greater than one.
+These are bounded tests. Even at a variable position $j$ the
+quantity $\min(M,2^j)$ is a term for every term $M$. Count
+$i<M$ such that $i<2^j$, using the logarithm test for $i>0$.
+To obtain a bit of $n$, first return zero for $n<2^j$.
+Otherwise divide by $\min(n,2^j)$ and reduce modulo two.
+Thus lengths, offsets and individual output bits are terms.
+Apply the same compiler to each of the four serializers, using
+the same source and the same theorem on the decoded files.
+This proves hardness and supplies the synchronized certificates
+(\code{four} and \code{criterion}).
+
+\emph{Membership on arbitrary strings.}
+Expanding an arbitrary binary input to unary could cost exponential
+time. For $m$ decoded fields put
+\[
+      L=\operatorname{lcm}(a,b),\qquad
+      M=m(L+A+B+1)+b+1.
+\]
+Cap every field at $M$. When calculating the capped sum of
+the powers for one field, each summand may be capped at $M$
+before adding. All the required values are now terms. On a
+bad split or header emit the empty string, which the unary
+predicates reject.
+
+Capping preserves acceptance in both directions. In an accepting
+file all entries after $C,Z$ are strictly below $M$. Indeed
+$J$ and the trace length are bounded by $m$, the sizes are
+at most $b$, and legal positions are smaller than the length
+of their respective lists. This observation applies also to
+a file accepted \emph{after} capping. So no overflow can
+repair a corrupt count, size, index or endpoint. The maximum
+possible profit and even the all-miss cost are below $M$.
+Hence capping $Z$ preserves the relevant inequality in either
+direction. The total size fits in $M$ too. If $C\ge M$,
+give identity $i$ the address $iL$. This works for any
+combination of simultaneous services. No choice of identities
+or inventories can be lost on reducing such a capacity to $M$.
+See \code{preserves}, \code{restore} and \code{all\_strings}.
+
+Finally the capped parser followed by unary serialization has a
+term for length and a term for each bit. Reindex a local verifier
+by this virtual input, substituting those terms for its tape
+queries and retaining all its certificate queries.
+The lemmas \code{automatic} and \code{closed} justify this step,
+including terms that read within nested sums. Compile back to
+a machine to obtain membership. The combined statement is
+\code{Twin.Binary.unary\_binary}. The two special binary instances
+are \code{fault12} and \code{bit12}.
+\end{proof}
